@@ -845,10 +845,11 @@ function initScene() {
     if (document.hidden) engine.stop();
     else engine.start();
   });
+  engine.start();
   return engine;
 }
 
-window.addEventListener('load', () => {
+window.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.ink-text').forEach((element) => {
     element.style.animationDelay = `${Math.random() * 0.5}s`;
   });
