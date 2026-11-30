@@ -849,12 +849,11 @@ function initScene() {
   return engine;
 }
 
-window.addEventListener('DOMContentLoaded', () => {
-  document.querySelectorAll('.ink-text').forEach((element) => {
-    element.style.animationDelay = `${Math.random() * 0.5}s`;
-  });
-  initVisitCounter();
-  initScene();
+document.querySelectorAll('.ink-text').forEach((element) => {
+  element.style.animationDelay = `${Math.random() * 0.5}s`;
 });
+
+initVisitCounter();
+initScene();
 
 new ContactPanel();
