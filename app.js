@@ -481,9 +481,10 @@ class Mountain {
   reset() {
     const { width, height } = this.engine;
     this.x = Math.random() * width;
-    this.y = height - 24;
     this.width = Math.random() * 420 + 310;
     this.height = Math.random() * 310 + 210;
+    this.targetY = height - 24;
+    this.y = this.engine.reducedMotion ? this.targetY : height + this.height;
     this.opacity = Math.random() * 0.32 + 0.14;
     this.speed = Math.random() * 0.28 + 0.09;
     this.direction = Math.random() < 0.5 ? -1 : 1;
@@ -507,6 +508,10 @@ class Mountain {
     const halfWidth = this.width / 2;
     if (this.x < -halfWidth) this.x = this.engine.width + halfWidth;
     else if (this.x > this.engine.width + halfWidth) this.x = -halfWidth;
+
+    if (this.y > this.targetY) {
+      this.y = Math.max(this.targetY, this.y - this.speed);
+    }
   }
 
   draw(ctx) {
