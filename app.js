@@ -21,6 +21,21 @@ const CONFIG = {
 
 const byId = (id) => document.getElementById(id);
 const EMAIL = 'lsyun@vip.qq.com';
+let toastTimer = 0;
+
+function showToast(message) {
+  const toast = byId('toast');
+  if (!toast) return;
+
+  toast.textContent = message;
+  toast.hidden = false;
+  toast.classList.add('is-visible');
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => {
+    toast.classList.remove('is-visible');
+    toast.hidden = true;
+  }, 1800);
+}
 
 function parseRgb(color) {
   const value = (color || '').trim();
@@ -850,7 +865,11 @@ function initScene() {
 
   const inkCtx = inkCanvas.getContext('2d', { alpha: true });
   const bgCtx = backgroundCanvas.getContext('2d', { alpha: true });
-  if (!inkCtx || !bgCtx) return null;
+  const fallback = byId('canvasFallback');
+  if (!inkCtx || !bgCtx) {
+    if (fallback) fallback.hidden = false;
+    return null;
+  }
 
   const engine = new SceneEngine(inkCanvas, backgroundCanvas);
   document.addEventListener('visibilitychange', () => {
@@ -916,7 +935,8 @@ function initEmailLink() {
 
   link.addEventListener('click', async (event) => {
     event.preventDefault();
-    await copyText(EMAIL);
+    const copied = await copyText(EMAIL);
+    showToast(copied ? '邮箱已复制' : '复制失败，请手动复制');
     window.location.href = link.href;
   });
 }
