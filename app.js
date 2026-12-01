@@ -1,18 +1,15 @@
 'use strict';
 
-const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-  (/MacIntel/.test(navigator.platform) && navigator.maxTouchPoints > 0);
-
 const CONFIG = {
   particleText: '落殇',
-  maxSplashes: IS_IOS ? 2 : 3,
-  trailMax: IS_IOS ? 14 : 24,
-  trailLength: IS_IOS ? 5 : 7,
-  trailLife: IS_IOS ? 24 : 32,
-  rippleCount: IS_IOS ? 4 : 5,
-  splashParticles: IS_IOS ? 14 : 20,
-  riseParticles: IS_IOS ? 2 : 3,
-  textParticleRatio: IS_IOS ? 0.25 : 0.38,
+  maxSplashes: 3,
+  trailMax: 24,
+  trailLength: 7,
+  trailLife: 32,
+  rippleCount: 5,
+  splashParticles: 20,
+  riseParticles: 3,
+  textParticleRatio: 0.38,
   particleCounts: {
     small: 16,
     medium: 24,
@@ -245,9 +242,7 @@ class SplashParticle {
 
   draw(ctx) {
     ctx.globalAlpha = this.opacity;
-    ctx.fillStyle = IS_IOS
-      ? rgba(this.engine.rgb, 1)
-      : this.engine.cache.get(ctx, this.size, this.engine.rgb);
+    ctx.fillStyle = this.engine.cache.get(ctx, this.size, this.engine.rgb);
     ctx.beginPath();
     ctx.arc(this.x, this.y, this.size * 2, 0, Math.PI * 2);
     ctx.fill();
@@ -358,14 +353,6 @@ class TextParticleField {
       const particleOpacity = particle.opacity * fade;
       if (particleOpacity < 0.01) return;
 
-      if (IS_IOS) {
-        const dotSize = particle.size * 2.1;
-        ctx.globalAlpha = particleOpacity;
-        ctx.fillStyle = rgba(this.rgb, 1);
-        ctx.fillRect(particle.x - dotSize, particle.y - dotSize, dotSize * 2, dotSize * 2);
-        return;
-      }
-
       const roundedSize = Math.round(particle.size * particle.scale);
       const gradientKey = `${this.rgb.r}_${this.rgb.g}_${this.rgb.b}_${roundedSize}`;
       let gradient = TextParticleField.sizeGradientCache.get(gradientKey);
@@ -474,9 +461,7 @@ class Mountain {
     this.y = height + 220;
     this.width = Math.random() * 420 + 310;
     this.height = Math.random() * 310 + 210;
-    this.opacity = IS_IOS
-      ? Math.random() * 0.25 + 0.25
-      : Math.random() * 0.32 + 0.14;
+    this.opacity = Math.random() * 0.32 + 0.14;
     this.speed = Math.random() * 0.28 + 0.09;
     this.points = this.generatePoints();
   }
@@ -640,7 +625,7 @@ class SceneEngine {
   resize() {
     this.width = window.innerWidth;
     this.height = window.innerHeight;
-    const maxDpr = this.width < 768 ? (IS_IOS ? 1 : 1.5) : 2;
+    const maxDpr = this.width < 768 ? 1.5 : 2;
     this.dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     this.ink.width = Math.round(this.width * this.dpr);
     this.ink.height = Math.round(this.height * this.dpr);
@@ -664,7 +649,6 @@ class SceneEngine {
   }
 
   particleCount() {
-    if (IS_IOS) return this.width < 768 ? 10 : 16;
     const { width, height } = this;
     const area = width * height;
     const counts = CONFIG.particleCounts;
@@ -675,8 +659,8 @@ class SceneEngine {
   }
 
   initScene() {
-    this.mountains = Array.from({ length: IS_IOS ? 4 : 5 }, () => new Mountain(this));
-    this.glowLayers = Array.from({ length: IS_IOS ? 3 : 5 }, () => new GlowLayer(this));
+    this.mountains = Array.from({ length: 5 }, () => new Mountain(this));
+    this.glowLayers = Array.from({ length: 5 }, () => new GlowLayer(this));
   }
 
   bindEvents() {
@@ -747,29 +731,18 @@ class SceneEngine {
   }
 
   loop(time) {
-    if (IS_IOS && time - this.lastFrameTime < 45) {
-      this.rafId = window.requestAnimationFrame((nextTime) => this.loop(nextTime));
-      return;
-    }
     this.lastFrameTime = time;
 
     try {
-      if (IS_IOS) {
-        if (!this.backgroundReady) {
-          this.paintBackground();
-          this.backgroundReady = true;
-        }
-      } else {
-        this.glowLayers.forEach((glow) => {
-          if (!this.reducedMotion) glow.update();
-          glow.draw(this.bgCtx);
-        });
+      this.glowLayers.forEach((glow) => {
+        if (!this.reducedMotion) glow.update();
+        glow.draw(this.bgCtx);
+      });
 
-        this.mountains.forEach((mountain) => {
-          if (!this.reducedMotion) mountain.update();
-          mountain.draw(this.bgCtx);
-        });
-      }
+      this.mountains.forEach((mountain) => {
+        if (!this.reducedMotion) mountain.update();
+        mountain.draw(this.bgCtx);
+      });
 
       this.inkCtx.fillStyle = rgba(this.paperRgb, 0.032);
       this.inkCtx.fillRect(0, 0, this.width, this.height);
@@ -956,8 +929,6 @@ function initCopyGuard() {
 document.querySelectorAll('.ink-text').forEach((element) => {
   element.style.animationDelay = `${Math.random() * 0.5}s`;
 });
-
-if (IS_IOS) document.documentElement.classList.add('is-ios');
 
 initVisitCounter();
 initScene();
