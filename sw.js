@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lsyun-shell-v3';
+const CACHE_NAME = 'lsyun-shell-v4';
 const APP_SHELL = [
   '/lsyun/',
   '/lsyun/index.html',
@@ -11,8 +11,7 @@ const APP_SHELL = [
   '/lsyun/favicon.ico',
   '/lsyun/og-cover.jpg',
   '/lsyun/assets/favicon.svg',
-  '/lsyun/mashan-subset.ttf',
-  '/lsyun/site-qr.svg'
+  '/lsyun/mashan-subset.ttf'
 ];
 
 self.addEventListener('install', (event) => {
