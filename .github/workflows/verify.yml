@@ -27,3 +27,6 @@ jobs:
 
       - name: Verify local assets exist
         run: npm run verify:assets
+
+      - name: Run static regression checks
+        run: npm run regression
