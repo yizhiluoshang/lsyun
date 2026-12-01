@@ -119,9 +119,7 @@ class AmbientParticle {
 
   draw(ctx) {
     ctx.globalAlpha = this.opacity;
-    ctx.fillStyle = IS_IOS
-      ? rgba(this.engine.rgb, 1)
-      : this.engine.cache.get(ctx, this.size, this.engine.rgb);
+    ctx.fillStyle = this.engine.cache.get(ctx, this.size, this.engine.rgb);
     ctx.beginPath();
     ctx.arc(this.x, this.y, this.size * 2, 0, Math.PI * 2);
     ctx.fill();
@@ -475,7 +473,9 @@ class Mountain {
     this.y = height + 220;
     this.width = Math.random() * 420 + 310;
     this.height = Math.random() * 310 + 210;
-    this.opacity = Math.random() * 0.32 + 0.14;
+    this.opacity = IS_IOS
+      ? Math.random() * 0.25 + 0.25
+      : Math.random() * 0.32 + 0.14;
     this.speed = Math.random() * 0.28 + 0.09;
     this.points = this.generatePoints();
   }
@@ -663,7 +663,7 @@ class SceneEngine {
   }
 
   particleCount() {
-    if (IS_IOS) return 0;
+    if (IS_IOS) return this.width < 768 ? 10 : 16;
     const { width, height } = this;
     const area = width * height;
     const counts = CONFIG.particleCounts;
@@ -674,8 +674,8 @@ class SceneEngine {
   }
 
   initScene() {
-    this.mountains = Array.from({ length: IS_IOS ? 3 : 5 }, () => new Mountain(this));
-    this.glowLayers = Array.from({ length: IS_IOS ? 2 : 5 }, () => new GlowLayer(this));
+    this.mountains = Array.from({ length: IS_IOS ? 4 : 5 }, () => new Mountain(this));
+    this.glowLayers = Array.from({ length: IS_IOS ? 3 : 5 }, () => new GlowLayer(this));
   }
 
   bindEvents() {
