@@ -350,6 +350,26 @@ a:focus-visible,
   }
 }
 
+@media (max-height: 520px) and (orientation: landscape) {
+  .hero {
+    gap: 14px;
+    padding: 0 20px 48px;
+  }
+
+  .hero h1 {
+    font-size: 2rem;
+  }
+
+  .hero p {
+    font-size: 1rem;
+  }
+
+  .contact-link {
+    padding: 10px 30px;
+    font-size: 1.05rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ink-text::before,
   .ink-text::after,
