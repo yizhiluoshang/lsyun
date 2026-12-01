@@ -12,7 +12,6 @@
   --muted-ink: rgba(0, 0, 0, 0.3);
   --line: rgba(0, 0, 0, 0.18);
   --font-brush: "Ma Shan Zheng", "楷体", "KaiTi", cursive;
-  --on-accent: var(--paper);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -219,6 +218,13 @@ body {
   color: var(--ink);
 }
 
+a.record-text:focus,
+a.record-text:focus-visible {
+  outline: 2px solid var(--line);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
 .contact-link span {
   position: relative;
   z-index: 1;
@@ -242,6 +248,10 @@ body {
   font-size: 0.9rem;
   letter-spacing: 1px;
   color: var(--ink);
+}
+
+#visit-counter.is-unavailable {
+  display: none;
 }
 
 @keyframes ink-fill {
