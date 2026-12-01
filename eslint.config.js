@@ -14,7 +14,11 @@ export default [
         location: 'readonly',
         window: 'readonly',
         getComputedStyle: 'readonly',
-        MutationObserver: 'readonly'
+        matchMedia: 'readonly',
+        MutationObserver: 'readonly',
+        requestAnimationFrame: 'readonly',
+        cancelAnimationFrame: 'readonly',
+        setTimeout: 'readonly'
       }
     }
   }

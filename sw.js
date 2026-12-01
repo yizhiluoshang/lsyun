@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lsyun-shell-v16';
+const CACHE_NAME = 'lsyun-shell-v17';
 const APP_SHELL = [
   './',
   './index.html',
@@ -60,13 +60,14 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith(
     caches.match(request).then((cached) => {
-      const network = fetch(request).then((response) => {
-        cacheResponse(request, response);
-        return response;
-      });
+      const network = fetch(request)
+        .then((response) => {
+          cacheResponse(request, response);
+          return response;
+        })
+        .catch(() => cached);
 
-      if (cached) return cached;
-      return network;
-    })
+      return cached || network;
+    }).catch(() => cached || new Response('Offline', { status: 503 }))
   );
 });
