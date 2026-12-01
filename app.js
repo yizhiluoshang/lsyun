@@ -2,12 +2,19 @@
 
 const CONFIG = {
   particleText: '落殇',
-  maxSplashes: 5,
+  maxSplashes: 3,
+  trailMax: 24,
+  trailLength: 7,
+  trailLife: 32,
+  rippleCount: 5,
+  splashParticles: 20,
+  riseParticles: 3,
+  textParticleRatio: 0.38,
   particleCounts: {
-    small: 20,
-    medium: 32,
-    large: 48,
-    desktop: 65,
+    small: 16,
+    medium: 24,
+    large: 34,
+    desktop: 46,
   },
 };
 
@@ -42,15 +49,15 @@ class GradientCache {
     this.maxEntries = maxEntries;
   }
 
-  get(ctx, opacity, size, rgb) {
-    const key = `${rgb.r}_${rgb.g}_${rgb.b}_${Math.round(opacity * 100)}_${Math.round(size)}`;
+  get(ctx, size, rgb) {
+    const key = `${rgb.r}_${rgb.g}_${rgb.b}_${Math.round(size)}`;
     let gradient = this.cache.get(key);
     if (!gradient) {
       if (this.cache.size >= this.maxEntries) {
         this.cache.delete(this.cache.keys().next().value);
       }
       gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, size * 2);
-      gradient.addColorStop(0, rgba(rgb, opacity));
+      gradient.addColorStop(0, rgba(rgb, 1));
       gradient.addColorStop(1, rgba(rgb, 0));
       this.cache.set(key, gradient);
     }
@@ -107,10 +114,12 @@ class AmbientParticle {
   }
 
   draw(ctx) {
-    ctx.fillStyle = this.engine.cache.get(ctx, this.opacity, this.size, this.engine.rgb);
+    ctx.globalAlpha = this.opacity;
+    ctx.fillStyle = this.engine.cache.get(ctx, this.size, this.engine.rgb);
     ctx.beginPath();
     ctx.arc(this.x, this.y, this.size * 2, 0, Math.PI * 2);
     ctx.fill();
+    ctx.globalAlpha = 1;
   }
 }
 
@@ -122,10 +131,10 @@ class MouseTrail {
     this.angle = angle;
     this.size = Math.min(pressure * 11, 22);
     this.opacity = Math.min(pressure * 0.85, 0.45);
-    this.trail = [{ x, y }];
-    this.maxTrailLength = 12;
+    this.maxTrailLength = CONFIG.trailLength;
+    this.trail = Array.from({ length: this.maxTrailLength }, () => ({ x, y }));
     this.life = 0;
-    this.maxLife = 45;
+    this.maxLife = CONFIG.trailLife;
     this.speedX = Math.cos(angle) * pressure * 3.2;
     this.speedY = Math.sin(angle) * pressure * 3.2;
   }
@@ -134,8 +143,13 @@ class MouseTrail {
     this.life += 1;
     this.x -= this.speedX;
     this.y -= this.speedY;
-    this.trail.unshift({ x: this.x, y: this.y });
-    if (this.trail.length > this.maxTrailLength) this.trail.pop();
+
+    for (let i = this.trail.length - 1; i > 0; i -= 1) {
+      this.trail[i].x = this.trail[i - 1].x;
+      this.trail[i].y = this.trail[i - 1].y;
+    }
+    this.trail[0].x = this.x;
+    this.trail[0].y = this.y;
 
     this.speedX *= 0.94;
     this.speedY *= 0.94;
@@ -160,28 +174,21 @@ class MouseTrail {
     const tail = this.trail[this.trail.length - 1];
     ctx.lineTo(tail.x, tail.y);
 
+    const color = this.engine.rgb;
+    const colorPrefix = `rgba(${color.r}, ${color.g}, ${color.b}, `;
     const gradient = ctx.createLinearGradient(
       this.trail[0].x,
       this.trail[0].y,
       tail.x,
       tail.y,
     );
-    gradient.addColorStop(0, rgba(this.engine.rgb, this.opacity));
-    gradient.addColorStop(1, rgba(this.engine.rgb, 0));
+    gradient.addColorStop(0, `${colorPrefix}${this.opacity})`);
+    gradient.addColorStop(1, `${colorPrefix}0)`);
     ctx.strokeStyle = gradient;
     ctx.lineWidth = this.size;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.stroke();
-
-    this.trail.forEach((point, index) => {
-      const dotSize = this.size * 0.55 * (1 - index / this.trail.length);
-      const dotOpacity = this.opacity * (1 - index / this.trail.length) * 0.55;
-      ctx.fillStyle = rgba(this.engine.rgb, dotOpacity);
-      ctx.beginPath();
-      ctx.arc(point.x, point.y, dotSize, 0, Math.PI * 2);
-      ctx.fill();
-    });
   }
 }
 
@@ -241,10 +248,12 @@ class SplashParticle {
   }
 
   draw(ctx) {
-    ctx.fillStyle = this.engine.cache.get(ctx, this.opacity, this.size, this.engine.rgb);
+    ctx.globalAlpha = this.opacity;
+    ctx.fillStyle = this.engine.cache.get(ctx, this.size, this.engine.rgb);
     ctx.beginPath();
     ctx.arc(this.x, this.y, this.size * 2, 0, Math.PI * 2);
     ctx.fill();
+    ctx.globalAlpha = 1;
   }
 }
 
@@ -300,7 +309,7 @@ class TextParticleField {
 
   createParticles() {
     const source = TextParticleField.getParticles();
-    const selectedCount = Math.floor(source.length * 0.65);
+    const selectedCount = Math.floor(source.length * CONFIG.textParticleRatio);
     const selected = new Set();
 
     while (selected.size < selectedCount) {
@@ -337,7 +346,6 @@ class TextParticleField {
         particle.x += (particle.originX - particle.x) * 0.19 * pull;
         particle.y += (particle.originY - particle.y) * 0.19 * pull;
       }
-      particle.rotation += 0.048;
       particle.scale = 1 + Math.sin(this.age * 0.12 + particle.rotation) * 0.08;
     });
   }
@@ -368,7 +376,6 @@ class TextParticleField {
       }
 
       ctx.setTransform(dpr, 0, 0, dpr, particle.x * dpr, particle.y * dpr);
-      ctx.rotate(particle.rotation);
       ctx.globalAlpha = particleOpacity;
       ctx.fillStyle = gradient;
       ctx.fillRect(
@@ -398,7 +405,7 @@ class Splash {
   }
 
   createSplash() {
-    for (let i = 0; i < 9; i += 1) {
+    for (let i = 0; i < CONFIG.rippleCount; i += 1) {
       const strength = 0.85 + Math.random() * 0.45;
       this.ripples.push(new Ripple(
         this.engine,
@@ -409,24 +416,30 @@ class Splash {
       ));
     }
 
-    for (let i = 0; i < 38; i += 1) {
+    for (let i = 0; i < CONFIG.splashParticles; i += 1) {
       const angle = Math.random() * Math.PI * 2;
       const velocity = 3.2 + Math.random() * 5.2;
       this.particles.push(new SplashParticle(this.engine, this.x, this.y, angle, velocity, false));
     }
 
-    for (let i = 0; i < 6; i += 1) {
+    for (let i = 0; i < CONFIG.riseParticles; i += 1) {
       this.particles.push(new SplashParticle(this.engine, this.x, this.y, 0, 0, true));
     }
   }
 
   update() {
     for (let i = this.ripples.length - 1; i >= 0; i -= 1) {
-      if (!this.ripples[i].update()) this.ripples.splice(i, 1);
+      if (!this.ripples[i].update()) {
+        this.ripples[i] = this.ripples[this.ripples.length - 1];
+        this.ripples.pop();
+      }
     }
 
     for (let i = this.particles.length - 1; i >= 0; i -= 1) {
-      if (!this.particles[i].update()) this.particles.splice(i, 1);
+      if (!this.particles[i].update()) {
+        this.particles[i] = this.particles[this.particles.length - 1];
+        this.particles.pop();
+      }
     }
 
     if (this.textField) this.textField.update();
@@ -615,7 +628,8 @@ class SceneEngine {
   resize() {
     this.width = window.innerWidth;
     this.height = window.innerHeight;
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const maxDpr = this.width < 768 ? 1.5 : 2;
+    this.dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     this.ink.width = Math.round(this.width * this.dpr);
     this.ink.height = Math.round(this.height * this.dpr);
     this.background.width = Math.round(this.width * this.dpr);
@@ -647,7 +661,7 @@ class SceneEngine {
 
   initScene() {
     this.mountains = Array.from({ length: 5 }, () => new Mountain(this));
-    this.glowLayers = Array.from({ length: 7 }, () => new GlowLayer(this));
+    this.glowLayers = Array.from({ length: 5 }, () => new GlowLayer(this));
   }
 
   bindEvents() {
@@ -668,7 +682,7 @@ class SceneEngine {
 
     if (now - this.pointer.lastTime > 26 && this.pointer.pressure > 0.08) {
       this.trails.push(new MouseTrail(this, x, y, angle, this.pointer.pressure));
-      if (this.trails.length > 60) this.trails.shift();
+      if (this.trails.length > CONFIG.trailMax) this.trails.shift();
       this.pointer.lastTime = now;
     }
 
@@ -737,13 +751,23 @@ class SceneEngine {
       });
 
       for (let i = this.trails.length - 1; i >= 0; i -= 1) {
-        if (!this.trails[i].update()) this.trails.splice(i, 1);
-        else this.trails[i].draw(this.inkCtx);
+        const trail = this.trails[i];
+        if (!trail.update()) {
+          this.trails[i] = this.trails[this.trails.length - 1];
+          this.trails.pop();
+        } else {
+          trail.draw(this.inkCtx);
+        }
       }
 
       for (let i = this.splashes.length - 1; i >= 0; i -= 1) {
-        if (!this.splashes[i].update()) this.splashes.splice(i, 1);
-        else this.splashes[i].draw(this.inkCtx);
+        const splash = this.splashes[i];
+        if (!splash.update()) {
+          this.splashes[i] = this.splashes[this.splashes.length - 1];
+          this.splashes.pop();
+        } else {
+          splash.draw(this.inkCtx);
+        }
       }
     } catch (error) {
       console.error('Scene render error:', error);
