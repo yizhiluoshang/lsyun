@@ -40,6 +40,14 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-brush);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+::selection {
+  background: transparent;
+  color: inherit;
 }
 
 #bg-canvas,
@@ -129,6 +137,13 @@ body {
   animation: ink-spread 2s ease-out forwards;
   filter: blur(3px);
   opacity: 0.3;
+}
+
+.contact-link,
+.record-text {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .contact-link {
