@@ -1,0 +1,19 @@
+{
+  "name": "落殇云",
+  "short_name": "落殇云",
+  "description": "迷茫的我看向了天空，遇见了人生中的引路灯。",
+  "start_url": "/lsyun/",
+  "scope": "/lsyun/",
+  "display": "standalone",
+  "background_color": "#f8f9fa",
+  "theme_color": "#f8f9fa",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
