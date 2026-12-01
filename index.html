@@ -10,7 +10,7 @@
   <meta name="robots" content="index,follow,max-image-preview:large">
   <link rel="canonical" href="https://www.yizhiluoshang.cn/">
   <meta name="theme-color" content="#f8f9fa">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://events.vercount.one; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://events.vercount.one; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://events.vercount.one; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; manifest-src 'self'; connect-src 'self' https://events.vercount.one; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests;">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="落殇云">
   <meta property="og:url" content="https://www.yizhiluoshang.cn/">
@@ -20,6 +20,7 @@
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:alt" content="水墨山水、圆形人物头像与灯塔的社交分享封面">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="落殇云">
   <meta name="twitter:description" content="迷茫的我看向了天空，遇见了人生中的引路灯。">
@@ -28,10 +29,17 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://events.vercount.one">
   <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261201-02">
-  <link rel="alternate icon" type="image/x-icon" href="favicon.ico?v=20261201-02">
-  <link rel="stylesheet" href="assets/styles.css?v=20261201-01">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261201-03">
+  <link rel="alternate icon" type="image/x-icon" href="favicon.ico?v=20261201-03">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="落殇云">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="stylesheet" href="assets/styles.css?v=20261201-02">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -61,7 +69,7 @@
   <main class="hero">
     <h1 class="ink-text" data-text="落殇云">落殇云</h1>
     <p class="ink-text" data-text="迷茫的我看向了天空，遇见了人生中的引路灯。">迷茫的我看向了天空，遇见了人生中的引路灯。</p>
-    <a class="contact-link" id="contactLink" role="button" aria-haspopup="dialog" aria-controls="emailModal">
+    <a class="contact-link" id="contactLink" href="#contact" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="emailModal">
       <span class="ink-text" data-text="联系邮箱">联系邮箱</span>
     </a>
   </main>
@@ -93,6 +101,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script defer src="https://events.vercount.one/js"></script>
-  <script defer src="assets/app.js?v=20261201-01"></script>
+  <script defer src="assets/app.js?v=20261201-02"></script>
 </body>
 </html>
