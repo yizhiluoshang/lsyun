@@ -23,6 +23,14 @@ const byId = (id) => document.getElementById(id);
 const EMAIL = 'lsyun@vip.qq.com';
 let toastTimer = 0;
 
+function subscribeMediaQuery(query, handler) {
+  if (typeof query.addEventListener === 'function') {
+    query.addEventListener('change', handler);
+  } else if (typeof query.addListener === 'function') {
+    query.addListener(handler);
+  }
+}
+
 function showToast(message) {
   const toast = byId('toast');
   if (!toast) return;
@@ -587,7 +595,8 @@ class SceneEngine {
     this.bgCtx = this.background.getContext('2d', { alpha: false });
     this.cache = new GradientCache();
     this.themeQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.reducedMotion = this.reducedMotionQuery.matches;
     this.readTheme();
 
     this.trails = [];
@@ -615,10 +624,21 @@ class SceneEngine {
     this.onMouseDown = this.onMouseDown.bind(this);
     this.onTouchStart = this.onTouchStart.bind(this);
     this.onTouchEnd = this.onTouchEnd.bind(this);
+    this.onThemeChange = () => this.readTheme();
+    this.onReducedMotionChange = () => {
+      this.reducedMotion = this.reducedMotionQuery.matches;
+      if (this.reducedMotion) {
+        this.stop();
+        this.renderStatic();
+      } else {
+        this.start();
+      }
+    };
 
     this.resize();
     window.addEventListener('resize', this.onResize);
-    this.themeQuery.addEventListener('change', () => this.readTheme());
+    subscribeMediaQuery(this.themeQuery, this.onThemeChange);
+    subscribeMediaQuery(this.reducedMotionQuery, this.onReducedMotionChange);
     this.initScene();
     this.bindEvents();
   }
