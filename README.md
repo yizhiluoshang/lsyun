@@ -7,17 +7,47 @@
 - 代码分支：`lsy`
 - GitHub Pages：`https://yizhiluoshang.github.io/lsyun/`
 - 自定义域名：`https://www.yizhiluoshang.cn/`
+- `CNAME`：固定 GitHub Pages 自定义域名，避免重新部署后域名绑定丢失
+
+## 本地预览
+
+静态站点无需构建工具。在仓库根目录运行：
+
+```bash
+node scripts/verify-assets.mjs
+python3 -m http.server 8080
+```
+
+然后访问 `http://localhost:8080/`。JavaScript 语法检查与 ESLint 可通过以下命令运行：
+
+```bash
+npm run check
+npm run lint
+npm run verify:assets
+```
 
 ## 目录说明
 
 - `index.html`：页面结构、SEO 元信息和结构化数据
-- `app.js`：水墨粒子场景动画、访问量计数与 Service Worker 注册
-- `styles.css`：水墨主题、深色模式、移动端适配与邮箱按钮样式
+- `404.html`：离线与路由未命中时的错误页
+- `app.js`：水墨粒子场景动画、主题色适配、访问量计数与 Service Worker 注册
+- `styles.css`：水墨主题、深色模式、移动端适配、焦点可见性与邮箱按钮样式
 - `manifest.webmanifest`：PWA 安装清单
-- `sw.js`：首页静态资源离线缓存（缓存版本更新后自动清理旧缓存）
-- `edgeone.json`：EdgeOne 跳转规则与安全响应头配置
+- `sw.js`：首页静态资源离线缓存；HTML 优先网络更新，静态资源采用缓存与后台更新结合
+- `edgeone.json`：EdgeOne 跳转规则、安全响应头与缓存策略配置
 - `mashan-subset.ttf`：页面书法字体子集
 - `og-cover.jpg`：社交分享封面
+- `scripts/verify-assets.mjs`：检查 HTML、manifest 和 Service Worker 引用的本地资源是否存在
+- `.github/workflows/verify.yml`：推送和 PR 时执行语法、Lint 与资源检查
+
+## 发布维护要点
+
+1. 修改 `index.html`、`404.html`、`styles.css`、`app.js` 时，同步更新 HTML 中的资源版本号。
+2. 更新 `sw.js` 时提升 `CACHE_NAME`，确保旧缓存被清理。
+3. 确认 `http://`、裸域名和 `www` 域名都能按预期跳转到正式 HTTPS 地址。
+4. PWA 图标位于根目录：`apple-touch-icon.png`、`icon-192.png`、`icon-512.png`。
+5. 访问量计数依赖第三方 Vercount 脚本；脚本加载失败时页面会隐藏计数区域，避免显示误导性的 0。
+6. `sitemap.xml` 的 `lastmod` 应在页面内容更新后同步维护。
 
 ## 静态资源
 
