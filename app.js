@@ -107,13 +107,10 @@ class AmbientParticle {
   }
 
   draw(ctx) {
-    ctx.save();
-    ctx.translate(this.x, this.y);
     ctx.fillStyle = this.engine.cache.get(ctx, this.opacity, this.size, this.engine.rgb);
     ctx.beginPath();
-    ctx.arc(0, 0, this.size * 2, 0, Math.PI * 2);
+    ctx.arc(this.x, this.y, this.size * 2, 0, Math.PI * 2);
     ctx.fill();
-    ctx.restore();
   }
 }
 
@@ -235,22 +232,19 @@ class SplashParticle {
   }
 
   update() {
-    this.x += (this.speedX || 0) * 0.98;
-    this.y += (this.speedY || 0) * 0.98;
-    if (this.speedX) this.speedX *= 0.985;
-    if (this.speedY) this.speedY *= 0.985;
+    this.x += this.speedX * 0.98;
+    this.y += this.speedY * 0.98;
+    this.speedX *= 0.985;
+    this.speedY *= 0.985;
     this.opacity *= 0.975;
     return this.opacity >= 0.04;
   }
 
   draw(ctx) {
-    ctx.save();
-    ctx.translate(this.x, this.y);
     ctx.fillStyle = this.engine.cache.get(ctx, this.opacity, this.size, this.engine.rgb);
     ctx.beginPath();
-    ctx.arc(0, 0, this.size * 2, 0, Math.PI * 2);
+    ctx.arc(this.x, this.y, this.size * 2, 0, Math.PI * 2);
     ctx.fill();
-    ctx.restore();
   }
 }
 
@@ -674,6 +668,7 @@ class SceneEngine {
 
     if (now - this.pointer.lastTime > 26 && this.pointer.pressure > 0.08) {
       this.trails.push(new MouseTrail(this, x, y, angle, this.pointer.pressure));
+      if (this.trails.length > 60) this.trails.shift();
       this.pointer.lastTime = now;
     }
 
@@ -821,6 +816,10 @@ function initScene() {
   const inkCanvas = byId('ink-canvas');
   const backgroundCanvas = byId('bg-canvas');
   if (!inkCanvas || !backgroundCanvas) return null;
+
+  const inkCtx = inkCanvas.getContext('2d', { alpha: true });
+  const bgCtx = backgroundCanvas.getContext('2d', { alpha: true });
+  if (!inkCtx || !bgCtx) return null;
 
   const engine = new SceneEngine(inkCanvas, backgroundCanvas);
   document.addEventListener('visibilitychange', () => {
