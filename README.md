@@ -24,6 +24,7 @@ python3 -m http.server 8080
 npm run check
 npm run lint
 npm run verify:assets
+npm run regression
 ```
 
 ## 目录说明
@@ -46,7 +47,7 @@ npm run verify:assets
 2. 更新 `sw.js` 时提升 `CACHE_NAME`，确保旧缓存被清理。
 3. 在 EdgeOne / Pages 后台确认 `http://`、裸域名和 `www` 域名都能按预期跳转到正式 HTTPS 地址，并确认强制 HTTPS 已开启。
 4. PWA 图标位于根目录：`apple-touch-icon.png`、`icon-192.png`、`icon-512.png`。
-5. 访问量计数依赖第三方 Vercount 脚本；监听范围覆盖整个计数容器，脚本加载失败、中断或 3 秒后仍未写入数值时，页面会隐藏计数区域；若脚本稍后成功写入真实数值，计数区域会重新显示。
+5. 访问量计数依赖第三方 Vercount 脚本；监听范围覆盖整个计数容器，脚本加载失败、中断或 6 秒后仍未写入数值时，页面会隐藏计数区域；若脚本稍后成功写入真实数值，计数区域会重新显示。
 6. `sitemap.xml` 的 `lastmod` 应在页面内容更新后同步维护。
 
 ## 静态资源
