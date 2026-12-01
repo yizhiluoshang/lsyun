@@ -18,7 +18,7 @@
   :root {
     --paper: #15171a;
     --ink: #f4f5f6;
-    --muted-ink: rgba(244, 245, 246, 0.36);
+    --muted-ink: rgba(244, 245, 246, 0.45);
     --line: rgba(244, 245, 246, 0.22);
   }
 }
