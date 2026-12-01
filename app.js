@@ -728,6 +728,11 @@ function initServiceWorker() {
   });
 }
 
+function initCopyGuard() {
+  document.addEventListener('selectstart', (event) => event.preventDefault());
+  document.addEventListener('copy', (event) => event.preventDefault());
+}
+
 document.querySelectorAll('.ink-text').forEach((element) => {
   element.style.animationDelay = `${Math.random() * 0.5}s`;
 });
@@ -735,3 +740,4 @@ document.querySelectorAll('.ink-text').forEach((element) => {
 initVisitCounter();
 initScene();
 initServiceWorker();
+initCopyGuard();
