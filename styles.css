@@ -42,6 +42,9 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-brush);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 ::selection {
@@ -141,10 +144,6 @@ body {
   animation: ink-spread 2s ease-out forwards;
   filter: blur(3px);
   opacity: 0.3;
-}
-
-.is-ios .ink-text::after {
-  filter: none;
 }
 
 .contact-link,
