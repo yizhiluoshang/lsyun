@@ -1,18 +1,19 @@
-const CACHE_NAME = 'lsyun-shell-v11';
+const CACHE_NAME = 'lsyun-shell-v12';
 const APP_SHELL = [
-  '/lsyun/',
-  '/lsyun/index.html',
-  '/lsyun/404.html',
-  '/lsyun/styles.css',
-  '/lsyun/app.js',
-  '/lsyun/manifest.webmanifest',
-  '/lsyun/apple-touch-icon.png',
-  '/lsyun/icon-192.png',
-  '/lsyun/icon-512.png',
-  '/lsyun/favicon.ico',
-  '/lsyun/og-cover.jpg',
-  '/lsyun/assets/favicon.svg',
-  '/lsyun/mashan-subset.ttf'
+  './',
+  './index.html',
+  './404.html',
+  './styles.css',
+  './app.js',
+  './manifest.webmanifest',
+  './apple-touch-icon.png',
+  './icon-192.png',
+  './icon-512.png',
+  './favicon.ico',
+  './og-cover.jpg',
+  './assets/favicon.svg',
+  './site-qr.svg',
+  './mashan-subset.ttf'
 ];
 
 self.addEventListener('install', (event) => {
@@ -48,7 +49,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
           return response;
         })
-        .catch(() => caches.match('/lsyun/index.html'))
+        .catch(() => caches.match('./index.html'))
     );
     return;
   }
