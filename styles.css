@@ -10,7 +10,6 @@
   --paper: #f8f9fa;
   --ink: #000;
   --muted-ink: rgba(0, 0, 0, 0.3);
-  --card: #fff;
   --line: rgba(0, 0, 0, 0.18);
   --font-brush: "Ma Shan Zheng", "楷体", "KaiTi", cursive;
   --on-accent: var(--paper);
@@ -21,7 +20,6 @@
     --paper: #15171a;
     --ink: #f4f5f6;
     --muted-ink: rgba(244, 245, 246, 0.36);
-    --card: #22252a;
     --line: rgba(244, 245, 246, 0.22);
   }
 }
