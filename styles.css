@@ -143,6 +143,10 @@ body {
   opacity: 0.3;
 }
 
+.is-ios .ink-text::after {
+  filter: none;
+}
+
 .contact-link,
 .record-text {
   outline: none;
