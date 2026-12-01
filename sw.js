@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lsyun-shell-v15';
+const CACHE_NAME = 'lsyun-shell-v16';
 const APP_SHELL = [
   './',
   './index.html',
@@ -33,6 +33,12 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+function cacheResponse(request, response) {
+  if (!response.ok || response.status === 404 || response.status === 500) return;
+  const copy = response.clone();
+  caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET' || request.url.startsWith('https://events.vercount.one')) return;
@@ -44,8 +50,7 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          cacheResponse(request, response);
           return response;
         })
         .catch(() => caches.match('./index.html'))
@@ -55,14 +60,13 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith(
     caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request).then((response) => {
-        if (response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-        }
+      const network = fetch(request).then((response) => {
+        cacheResponse(request, response);
         return response;
       });
+
+      if (cached) return cached;
+      return network;
     })
   );
 });
