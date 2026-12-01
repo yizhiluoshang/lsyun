@@ -23,6 +23,7 @@ const CONFIG = {
 };
 
 const byId = (id) => document.getElementById(id);
+const EMAIL = 'lsyun@vip.qq.com';
 
 function parseRgb(color) {
   const value = (color || '').trim();
@@ -903,9 +904,53 @@ function initServiceWorker() {
   });
 }
 
+function preventCopy(event) {
+  event.preventDefault();
+}
+
+async function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Continue with the legacy textarea fallback below.
+    }
+  }
+
+  document.removeEventListener('copy', preventCopy);
+  const field = document.createElement('textarea');
+  field.value = text;
+  field.setAttribute('readonly', '');
+  field.style.position = 'fixed';
+  field.style.opacity = '0';
+  document.body.appendChild(field);
+  field.select();
+
+  let copied = false;
+  try {
+    copied = document.execCommand('copy');
+  } finally {
+    document.body.removeChild(field);
+    document.addEventListener('copy', preventCopy);
+  }
+  return copied;
+}
+
+function initEmailLink() {
+  const link = byId('contactLink');
+  if (!link) return;
+
+  link.addEventListener('click', async (event) => {
+    event.preventDefault();
+    await copyText(EMAIL);
+    window.location.href = link.href;
+  });
+}
+
 function initCopyGuard() {
   document.addEventListener('selectstart', (event) => event.preventDefault());
-  document.addEventListener('copy', (event) => event.preventDefault());
+  document.addEventListener('copy', preventCopy);
 }
 
 document.querySelectorAll('.ink-text').forEach((element) => {
@@ -917,4 +962,5 @@ if (IS_IOS) document.documentElement.classList.add('is-ios');
 initVisitCounter();
 initScene();
 initServiceWorker();
+initEmailLink();
 initCopyGuard();
