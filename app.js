@@ -587,8 +587,8 @@ class SceneEngine {
     this.bgCtx = this.background.getContext('2d', { alpha: false });
     this.cache = new GradientCache();
     this.themeQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    this.readTheme();
     this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.readTheme();
 
     this.trails = [];
     this.splashes = [];
@@ -607,8 +607,6 @@ class SceneEngine {
     };
 
     this.rafId = null;
-    this.lastFrameTime = 0;
-    this.backgroundReady = false;
     this.resizeTimer = 0;
 
     this.onResize = this.onResize.bind(this);
@@ -629,7 +627,7 @@ class SceneEngine {
     const styles = getComputedStyle(document.body);
     this.rgb = parseRgb(styles.getPropertyValue('--ink'));
     this.paperRgb = parseRgb(styles.getPropertyValue('--paper'));
-    this.backgroundReady = false;
+    if (this.reducedMotion && this.particles.length > 0) this.renderStatic();
   }
 
   onResize() {
@@ -651,7 +649,6 @@ class SceneEngine {
     this.syncParticleCount();
     this.mountains.forEach((mountain) => mountain.reset());
     this.glowLayers.forEach((layer) => layer.reset());
-    this.backgroundReady = false;
     if (this.reducedMotion) this.renderStatic();
   }
 
@@ -746,8 +743,6 @@ class SceneEngine {
   }
 
   loop(time) {
-    this.lastFrameTime = time;
-
     try {
       this.glowLayers.forEach((glow) => {
         if (!this.reducedMotion) glow.update();
@@ -887,7 +882,7 @@ function initScene() {
 
 function initServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
-  if (location.protocol === 'http:' && location.hostname !== 'localhost') return;
+  if (location.protocol === 'file:' || (location.protocol === 'http:' && location.hostname !== 'localhost')) return;
 
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch((error) => {
