@@ -19,12 +19,6 @@ const CONFIG = {
     large: 34,
     desktop: 46,
   },
-  iosParticleCounts: {
-    small: 10,
-    medium: 16,
-    large: 24,
-    desktop: 32,
-  },
 };
 
 const byId = (id) => document.getElementById(id);
@@ -124,7 +118,9 @@ class AmbientParticle {
 
   draw(ctx) {
     ctx.globalAlpha = this.opacity;
-    ctx.fillStyle = this.engine.cache.get(ctx, this.size, this.engine.rgb);
+    ctx.fillStyle = IS_IOS
+      ? rgba(this.engine.rgb, 1)
+      : this.engine.cache.get(ctx, this.size, this.engine.rgb);
     ctx.beginPath();
     ctx.arc(this.x, this.y, this.size * 2, 0, Math.PI * 2);
     ctx.fill();
@@ -249,7 +245,9 @@ class SplashParticle {
 
   draw(ctx) {
     ctx.globalAlpha = this.opacity;
-    ctx.fillStyle = this.engine.cache.get(ctx, this.size, this.engine.rgb);
+    ctx.fillStyle = IS_IOS
+      ? rgba(this.engine.rgb, 1)
+      : this.engine.cache.get(ctx, this.size, this.engine.rgb);
     ctx.beginPath();
     ctx.arc(this.x, this.y, this.size * 2, 0, Math.PI * 2);
     ctx.fill();
@@ -608,6 +606,7 @@ class SceneEngine {
 
     this.rafId = null;
     this.lastFrameTime = 0;
+    this.backgroundReady = false;
     this.resizeTimer = 0;
 
     this.onResize = this.onResize.bind(this);
@@ -628,6 +627,7 @@ class SceneEngine {
     const styles = getComputedStyle(document.body);
     this.rgb = parseRgb(styles.getPropertyValue('--ink'));
     this.paperRgb = parseRgb(styles.getPropertyValue('--paper'));
+    this.backgroundReady = false;
   }
 
   onResize() {
@@ -649,6 +649,7 @@ class SceneEngine {
     this.syncParticleCount();
     this.mountains.forEach((mountain) => mountain.reset());
     this.glowLayers.forEach((layer) => layer.reset());
+    this.backgroundReady = false;
     if (this.reducedMotion) this.renderStatic();
   }
 
@@ -661,9 +662,10 @@ class SceneEngine {
   }
 
   particleCount() {
+    if (IS_IOS) return 0;
     const { width, height } = this;
     const area = width * height;
-    const counts = IS_IOS ? CONFIG.iosParticleCounts : CONFIG.particleCounts;
+    const counts = CONFIG.particleCounts;
     if (width < 480 || area < 400000) return counts.small;
     if (width < 768 || area < 700000) return counts.medium;
     if (width < 1200) return counts.large;
@@ -671,8 +673,8 @@ class SceneEngine {
   }
 
   initScene() {
-    this.mountains = Array.from({ length: 5 }, () => new Mountain(this));
-    this.glowLayers = Array.from({ length: IS_IOS ? 3 : 5 }, () => new GlowLayer(this));
+    this.mountains = Array.from({ length: IS_IOS ? 3 : 5 }, () => new Mountain(this));
+    this.glowLayers = Array.from({ length: IS_IOS ? 2 : 5 }, () => new GlowLayer(this));
   }
 
   bindEvents() {
@@ -743,25 +745,29 @@ class SceneEngine {
   }
 
   loop(time) {
-    if (IS_IOS && time - this.lastFrameTime < 32) {
+    if (IS_IOS && time - this.lastFrameTime < 45) {
       this.rafId = window.requestAnimationFrame((nextTime) => this.loop(nextTime));
       return;
     }
     this.lastFrameTime = time;
 
     try {
-      this.bgCtx.fillStyle = rgba(this.paperRgb, 1);
-      this.bgCtx.fillRect(0, 0, this.width, this.height);
+      if (IS_IOS) {
+        if (!this.backgroundReady) {
+          this.paintBackground();
+          this.backgroundReady = true;
+        }
+      } else {
+        this.glowLayers.forEach((glow) => {
+          if (!this.reducedMotion) glow.update();
+          glow.draw(this.bgCtx);
+        });
 
-      this.glowLayers.forEach((glow) => {
-        if (!this.reducedMotion) glow.update();
-        glow.draw(this.bgCtx);
-      });
-
-      this.mountains.forEach((mountain) => {
-        if (!this.reducedMotion) mountain.update();
-        mountain.draw(this.bgCtx);
-      });
+        this.mountains.forEach((mountain) => {
+          if (!this.reducedMotion) mountain.update();
+          mountain.draw(this.bgCtx);
+        });
+      }
 
       this.inkCtx.fillStyle = rgba(this.paperRgb, 0.032);
       this.inkCtx.fillRect(0, 0, this.width, this.height);
@@ -797,11 +803,15 @@ class SceneEngine {
     this.rafId = window.requestAnimationFrame((nextTime) => this.loop(nextTime));
   }
 
-  renderStatic() {
+  paintBackground() {
     this.bgCtx.fillStyle = rgba(this.paperRgb, 1);
     this.bgCtx.fillRect(0, 0, this.width, this.height);
     this.glowLayers.forEach((glow) => glow.draw(this.bgCtx));
     this.mountains.forEach((mountain) => mountain.draw(this.bgCtx));
+  }
+
+  renderStatic() {
+    this.paintBackground();
     this.particles.forEach((particle) => particle.draw(this.inkCtx));
   }
 
