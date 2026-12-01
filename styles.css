@@ -89,6 +89,7 @@ body {
 }
 
 .hero p {
+  display: block;
   margin: 0;
   font-size: 1.35rem;
   max-width: 100%;
