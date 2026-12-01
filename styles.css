@@ -89,9 +89,9 @@ body {
 
 .hero p {
   display: block;
-  width: 100%;
   margin: 0;
   font-size: 1.35rem;
+  max-width: 100%;
   line-height: 1.6;
   overflow-wrap: break-word;
 }
@@ -314,8 +314,7 @@ a:focus-visible,
   }
 
   .hero p {
-    max-width: 290px;
-    font-size: 0.98rem;
+    font-size: 1.15rem;
   }
 
   .record-text {
