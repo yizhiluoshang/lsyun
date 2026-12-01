@@ -736,7 +736,7 @@ function initServiceWorker() {
   if (location.protocol === 'http:' && location.hostname !== 'localhost') return;
 
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/lsyun/sw.js').catch((error) => {
+    navigator.serviceWorker.register('./sw.js').catch((error) => {
       console.warn('Service worker registration failed:', error);
     });
   });
