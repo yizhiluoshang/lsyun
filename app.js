@@ -882,23 +882,6 @@ function initScene() {
   return engine;
 }
 
-function initGreeting() {
-  const greeting = byId('greeting');
-  if (!greeting) return;
-
-  const hour = new Date().getHours();
-  const greetings = [
-    [5, '凌晨好'],
-    [11, '早上好'],
-    [13, '中午好'],
-    [17, '下午好'],
-    [23, '晚上好'],
-  ];
-  const label = greetings.find(([limit]) => hour <= limit)?.[1] || '晚上好';
-  greeting.textContent = label;
-  greeting.dataset.text = label;
-}
-
 function initServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
   if (location.protocol === 'http:' && location.hostname !== 'localhost') return;
@@ -916,7 +899,6 @@ document.querySelectorAll('.ink-text').forEach((element) => {
 
 initVisitCounter();
 initScene();
-initGreeting();
 initServiceWorker();
 
 new ContactPanel();
