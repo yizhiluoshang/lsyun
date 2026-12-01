@@ -142,7 +142,6 @@ class MouseTrail {
     ctx.lineJoin = 'round';
     ctx.stroke();
 
-    ctx.shadowBlur = 3;
     this.trail.forEach((point, index) => {
       const dotSize = this.size * 0.55 * (1 - index / this.trail.length);
       const dotOpacity = this.opacity * (1 - index / this.trail.length) * 0.55;
@@ -151,7 +150,6 @@ class MouseTrail {
       ctx.arc(point.x, point.y, dotSize, 0, Math.PI * 2);
       ctx.fill();
     });
-    ctx.shadowBlur = 0;
   }
 }
 
@@ -191,6 +189,7 @@ class Ripple {
 
 class TextParticleField {
   static particleCache = null;
+  static sizeGradientCache = new Map();
 
   static getParticles() {
     if (TextParticleField.particleCache) return TextParticleField.particleCache;
@@ -289,19 +288,19 @@ class TextParticleField {
       if (particleOpacity < 0.01) return;
 
       const roundedSize = Math.round(particle.size * particle.scale);
-      if (!this.gradientForSize) this.gradientForSize = new Map();
-      if (!this.gradientForSize.has(roundedSize)) {
-        const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, roundedSize * 2.1);
+      let gradient = TextParticleField.sizeGradientCache.get(roundedSize);
+      if (!gradient) {
+        gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, roundedSize * 2.1);
         gradient.addColorStop(0, 'rgba(0, 0, 0, 1)');
         gradient.addColorStop(0.5, 'rgba(0, 0, 0, 0.5)');
         gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        this.gradientForSize.set(roundedSize, gradient);
+        TextParticleField.sizeGradientCache.set(roundedSize, gradient);
       }
 
       ctx.setTransform(1, 0, 0, 1, particle.x, particle.y);
       ctx.rotate(particle.rotation);
       ctx.globalAlpha = particleOpacity;
-      ctx.fillStyle = this.gradientForSize.get(roundedSize);
+      ctx.fillStyle = gradient;
       ctx.fillRect(
         -particle.size * 2.1,
         -particle.size * 2.1,
@@ -675,6 +674,15 @@ class SceneEngine {
     window.cancelAnimationFrame(this.rafId);
     this.rafId = null;
   }
+
+  destroy() {
+    this.stop();
+    window.removeEventListener('resize', this.onResize);
+    this.ink.removeEventListener('mousemove', this.onMouseMove);
+    this.ink.removeEventListener('touchmove', this.onTouchMove);
+    this.ink.removeEventListener('mousedown', this.onMouseDown);
+    this.ink.removeEventListener('touchstart', this.onTouchStart);
+  }
 }
 
 function syncVisitCounter() {
@@ -700,7 +708,11 @@ function initVisitCounter() {
 }
 
 function initScene() {
-  const engine = new SceneEngine(byId('ink-canvas'), byId('bg-canvas'));
+  const inkCanvas = byId('ink-canvas');
+  const backgroundCanvas = byId('bg-canvas');
+  if (!inkCanvas || !backgroundCanvas) return null;
+
+  const engine = new SceneEngine(inkCanvas, backgroundCanvas);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       engine.stop();
