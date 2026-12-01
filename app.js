@@ -215,6 +215,36 @@ class Ripple {
   }
 }
 
+class SplashParticle {
+  constructor(engine, x, y, angle, velocity, rise) {
+    this.engine = engine;
+    this.x = x;
+    this.y = y;
+    this.speedX = rise ? (Math.random() - 0.5) * 1.5 : Math.cos(angle) * velocity;
+    this.speedY = rise ? -(1.8 + Math.random() * 2.2) : Math.sin(angle) * velocity;
+    this.opacity = rise ? 0.6 + Math.random() * 0.35 : Math.random() * 0.75 + 0.32;
+    this.size = rise ? 1.8 + Math.random() * 1.6 : Math.random() * 4.2 + 2.1;
+  }
+
+  update() {
+    this.x += (this.speedX || 0) * 0.98;
+    this.y += (this.speedY || 0) * 0.98;
+    if (this.speedY) this.speedY *= 0.985;
+    this.opacity *= 0.975;
+    return this.opacity >= 0.04;
+  }
+
+  draw(ctx) {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.fillStyle = this.engine.cache.get(ctx, this.opacity, this.size, this.engine.rgb);
+    ctx.beginPath();
+    ctx.arc(0, 0, this.size * 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
 class TextParticleField {
   static particleCache = null;
   static sizeGradientCache = new Map();
@@ -372,25 +402,11 @@ class Splash {
     for (let i = 0; i < 38; i += 1) {
       const angle = Math.random() * Math.PI * 2;
       const velocity = 3.2 + Math.random() * 5.2;
-      const particle = new AmbientParticle(this.engine);
-      particle.x = this.x;
-      particle.y = this.y;
-      particle.speedX = Math.cos(angle) * velocity;
-      particle.speedY = Math.sin(angle) * velocity;
-      particle.opacity = Math.random() * 0.75 + 0.32;
-      particle.size = Math.random() * 4.2 + 2.1;
-      this.particles.push(particle);
+      this.particles.push(new SplashParticle(this.engine, this.x, this.y, angle, velocity, false));
     }
 
     for (let i = 0; i < 6; i += 1) {
-      const particle = new AmbientParticle(this.engine);
-      particle.x = this.x + (Math.random() - 0.5) * 30;
-      particle.y = this.y + (Math.random() - 0.5) * 20;
-      particle.speedX = (Math.random() - 0.5) * 1.5;
-      particle.speedY = -(1.8 + Math.random() * 2.2);
-      particle.opacity = 0.6 + Math.random() * 0.35;
-      particle.size = 1.8 + Math.random() * 1.6;
-      this.particles.push(particle);
+      this.particles.push(new SplashParticle(this.engine, this.x, this.y, 0, 0, true));
     }
   }
 
@@ -400,12 +416,7 @@ class Splash {
     }
 
     for (let i = this.particles.length - 1; i >= 0; i -= 1) {
-      const particle = this.particles[i];
-      particle.x += (particle.speedX || 0) * 0.98;
-      particle.y += (particle.speedY || 0) * 0.98;
-      if (particle.speedY) particle.speedY *= 0.985;
-      particle.opacity *= 0.975;
-      if (particle.opacity < 0.04) this.particles.splice(i, 1);
+      if (!this.particles[i].update()) this.particles.splice(i, 1);
     }
 
     if (this.textField) this.textField.update();
@@ -519,10 +530,11 @@ class GlowLayer {
 
   draw(ctx) {
     const pulse = Math.sin(this.pulsePhase) * 0.25 + 0.75;
+    const paper = this.engine.paperRgb;
     const gradient = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.size);
-    gradient.addColorStop(0, `rgba(255, 255, 255, ${this.opacity * pulse})`);
-    gradient.addColorStop(0.5, `rgba(255, 255, 255, ${this.opacity * pulse * 0.5})`);
-    gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    gradient.addColorStop(0, rgba(paper, this.opacity * pulse));
+    gradient.addColorStop(0.5, rgba(paper, this.opacity * pulse * 0.5));
+    gradient.addColorStop(1, rgba(paper, 0));
     ctx.fillStyle = gradient;
     ctx.beginPath();
     ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
@@ -590,6 +602,14 @@ class SceneEngine {
     this.ink.height = this.height;
     this.background.width = this.width;
     this.background.height = this.height;
+    this.syncParticleCount();
+  }
+
+  syncParticleCount() {
+    this.particles = Array.from(
+      { length: this.particleCount() },
+      () => new AmbientParticle(this),
+    );
   }
 
   particleCount() {
@@ -752,6 +772,9 @@ function initVisitCounter() {
   });
   window.setTimeout(syncVisitCounter, 800);
   window.setTimeout(syncVisitCounter, 2000);
+  window.setTimeout(() => {
+    if (counter.textContent.trim() === '0') markUnavailable();
+  }, 3000);
 }
 
 function initScene() {
