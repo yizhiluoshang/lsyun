@@ -1,20 +1,29 @@
 'use strict';
 
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (/MacIntel/.test(navigator.platform) && navigator.maxTouchPoints > 0);
+
 const CONFIG = {
   particleText: '落殇',
-  maxSplashes: 3,
-  trailMax: 24,
-  trailLength: 7,
-  trailLife: 32,
-  rippleCount: 5,
-  splashParticles: 20,
-  riseParticles: 3,
-  textParticleRatio: 0.38,
+  maxSplashes: IS_IOS ? 2 : 3,
+  trailMax: IS_IOS ? 14 : 24,
+  trailLength: IS_IOS ? 5 : 7,
+  trailLife: IS_IOS ? 24 : 32,
+  rippleCount: IS_IOS ? 4 : 5,
+  splashParticles: IS_IOS ? 14 : 20,
+  riseParticles: IS_IOS ? 2 : 3,
+  textParticleRatio: IS_IOS ? 0.3 : 0.38,
   particleCounts: {
     small: 16,
     medium: 24,
     large: 34,
     desktop: 46,
+  },
+  iosParticleCounts: {
+    small: 10,
+    medium: 16,
+    large: 24,
+    desktop: 32,
   },
 };
 
@@ -175,16 +184,7 @@ class MouseTrail {
     ctx.lineTo(tail.x, tail.y);
 
     const color = this.engine.rgb;
-    const colorPrefix = `rgba(${color.r}, ${color.g}, ${color.b}, `;
-    const gradient = ctx.createLinearGradient(
-      this.trail[0].x,
-      this.trail[0].y,
-      tail.x,
-      tail.y,
-    );
-    gradient.addColorStop(0, `${colorPrefix}${this.opacity})`);
-    gradient.addColorStop(1, `${colorPrefix}0)`);
-    ctx.strokeStyle = gradient;
+    ctx.strokeStyle = rgba(color, this.opacity);
     ctx.lineWidth = this.size;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -576,7 +576,7 @@ class SceneEngine {
     this.ink = inkCanvas;
     this.background = backgroundCanvas;
     this.inkCtx = this.ink.getContext('2d', { alpha: true });
-    this.bgCtx = this.background.getContext('2d', { alpha: true });
+    this.bgCtx = this.background.getContext('2d', { alpha: false });
     this.cache = new GradientCache();
     this.themeQuery = window.matchMedia('(prefers-color-scheme: dark)');
     this.readTheme();
@@ -594,6 +594,7 @@ class SceneEngine {
       lastX: 0,
       lastY: 0,
       lastTime: 0,
+      lastTouchAt: 0,
       pressure: 0,
     };
 
@@ -628,7 +629,7 @@ class SceneEngine {
   resize() {
     this.width = window.innerWidth;
     this.height = window.innerHeight;
-    const maxDpr = this.width < 768 ? 1.5 : 2;
+    const maxDpr = this.width < 768 ? (IS_IOS ? 1 : 1.5) : 2;
     this.dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     this.ink.width = Math.round(this.width * this.dpr);
     this.ink.height = Math.round(this.height * this.dpr);
@@ -653,15 +654,16 @@ class SceneEngine {
   particleCount() {
     const { width, height } = this;
     const area = width * height;
-    if (width < 480 || area < 400000) return CONFIG.particleCounts.small;
-    if (width < 768 || area < 700000) return CONFIG.particleCounts.medium;
-    if (width < 1200) return CONFIG.particleCounts.large;
-    return CONFIG.particleCounts.desktop;
+    const counts = IS_IOS ? CONFIG.iosParticleCounts : CONFIG.particleCounts;
+    if (width < 480 || area < 400000) return counts.small;
+    if (width < 768 || area < 700000) return counts.medium;
+    if (width < 1200) return counts.large;
+    return counts.desktop;
   }
 
   initScene() {
     this.mountains = Array.from({ length: 5 }, () => new Mountain(this));
-    this.glowLayers = Array.from({ length: 5 }, () => new GlowLayer(this));
+    this.glowLayers = Array.from({ length: IS_IOS ? 3 : 5 }, () => new GlowLayer(this));
   }
 
   bindEvents() {
@@ -693,6 +695,7 @@ class SceneEngine {
   }
 
   onMouseMove(event) {
+    if (Date.now() - this.pointer.lastTouchAt < 500) return;
     const rect = this.ink.getBoundingClientRect();
     this.updatePointer(event.clientX - rect.left, event.clientY - rect.top);
   }
@@ -700,6 +703,7 @@ class SceneEngine {
   onTouchMove(event) {
     if (event.target.closest('a, button')) return;
     event.preventDefault();
+    this.pointer.lastTouchAt = Date.now();
     const rect = this.ink.getBoundingClientRect();
     const touch = event.touches[0];
     this.updatePointer(touch.clientX - rect.left, touch.clientY - rect.top);
@@ -718,6 +722,7 @@ class SceneEngine {
   onTouchStart(event) {
     if (event.target.closest('a, button')) return;
     event.preventDefault();
+    this.pointer.lastTouchAt = Date.now();
     const rect = this.ink.getBoundingClientRect();
     const touch = event.touches[0];
     this.addSplash(touch.clientX - rect.left, touch.clientY - rect.top);
@@ -731,6 +736,8 @@ class SceneEngine {
   loop(time) {
     try {
       this.bgCtx.clearRect(0, 0, this.width, this.height);
+      this.bgCtx.fillStyle = rgba(this.paperRgb, 1);
+      this.bgCtx.fillRect(0, 0, this.width, this.height);
 
       this.glowLayers.forEach((glow) => {
         if (!this.reducedMotion) glow.update();
@@ -778,6 +785,8 @@ class SceneEngine {
 
   renderStatic() {
     this.bgCtx.clearRect(0, 0, this.width, this.height);
+    this.bgCtx.fillStyle = rgba(this.paperRgb, 1);
+    this.bgCtx.fillRect(0, 0, this.width, this.height);
     this.glowLayers.forEach((glow) => glow.draw(this.bgCtx));
     this.mountains.forEach((mountain) => mountain.draw(this.bgCtx));
     this.particles.forEach((particle) => particle.draw(this.inkCtx));
@@ -878,6 +887,8 @@ function initCopyGuard() {
 document.querySelectorAll('.ink-text').forEach((element) => {
   element.style.animationDelay = `${Math.random() * 0.5}s`;
 });
+
+if (IS_IOS) document.documentElement.classList.add('is-ios');
 
 initVisitCounter();
 initScene();
