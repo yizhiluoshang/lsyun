@@ -41,7 +41,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="落殇云">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="stylesheet" href="styles.css?v=20261201-34">
+  <link rel="stylesheet" href="styles.css?v=20261201-35">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -77,9 +77,13 @@
     </a>
   </main>
 
+  <p id="canvasFallback" class="canvas-fallback" hidden>水墨动画在当前环境不可用；文字、邮箱和链接仍可正常查看。</p>
+
   <noscript>
     <p class="noscript-note">当前页面的水墨动画需要 JavaScript；文字、邮箱和链接仍可正常查看。</p>
   </noscript>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <footer class="footer-record">
     <a class="record-text ink-text" data-text="湘ICP备2026024311号" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">湘ICP备2026024311号</a>
@@ -92,6 +96,6 @@
   </footer>
 
   <script defer src="https://events.vercount.one/js"></script>
-  <script defer src="app.js?v=20261201-34"></script>
+  <script defer src="app.js?v=20261201-35"></script>
 </body>
 </html>
