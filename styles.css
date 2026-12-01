@@ -13,6 +13,7 @@
   --card: #fff;
   --line: rgba(0, 0, 0, 0.18);
   --font-brush: "Ma Shan Zheng", "楷体", "KaiTi", cursive;
+  --on-accent: var(--paper);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -205,7 +206,7 @@ body {
 }
 
 .contact-link:hover span {
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .footer-record {
@@ -316,6 +317,7 @@ body {
   .ink-text::after,
   .contact-link {
     animation: none !important;
+    transition: none !important;
   }
 
   .contact-link::before {
