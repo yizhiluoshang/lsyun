@@ -8,9 +8,12 @@
   <meta name="keywords" content="一只落殇,落殇云,个人主页,水墨粒子,引路灯,yizhiluoshang">
   <meta name="author" content="一只落殇">
   <meta name="robots" content="index,follow,max-image-preview:large">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), browsing-topics=()">
   <link rel="canonical" href="https://www.yizhiluoshang.cn/">
   <meta name="theme-color" content="#f8f9fa">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://events.vercount.one; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; manifest-src 'self'; connect-src 'self' https://events.vercount.one; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests;">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://events.vercount.one; style-src 'self'; font-src 'self'; img-src 'self' data:; manifest-src 'self'; connect-src 'self' https://events.vercount.one; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests;">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="落殇云">
   <meta property="og:url" content="https://www.yizhiluoshang.cn/">
@@ -27,19 +30,17 @@
   <meta name="twitter:image" content="https://yizhiluoshang.github.io/lsyun/og-cover.jpg">
   <meta property="og:locale" content="zh_CN">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://events.vercount.one">
-  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg?v=20261201-03">
   <link rel="alternate icon" type="image/x-icon" href="favicon.ico?v=20261201-03">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <link rel="manifest" href="manifest.webmanifest?v=20261201-02">
+  <link rel="manifest" href="manifest.webmanifest?v=20261201-03">
+  <!-- 站长平台验证：将百度、Google、Bing 提供的验证 meta 标签粘贴到此处 -->
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="落殇云">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <link rel="stylesheet" href="styles.css?v=20261201-02">
+  <link rel="stylesheet" href="styles.css?v=20261201-03">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -48,6 +49,7 @@
         "@type": "WebSite",
         "name": "落殇云",
         "url": "https://www.yizhiluoshang.cn/",
+        "image": "https://yizhiluoshang.github.io/lsyun/og-cover.jpg",
         "description": "迷茫的我看向了天空，遇见了人生中的引路灯。",
         "inLanguage": "zh-CN"
       },
@@ -55,7 +57,9 @@
         "@type": "Person",
         "name": "一只落殇",
         "url": "https://www.yizhiluoshang.cn/",
+        "image": "https://yizhiluoshang.github.io/lsyun/og-cover.jpg",
         "email": "mailto:yizhiluoshang@gmail.com",
+        "sameAs": ["https://github.com/yizhiluoshang"],
         "description": "落殇云个人主页，水墨粒子风格的个人展示页面。"
       }
     ]
@@ -72,7 +76,25 @@
     <a class="contact-link" id="contactLink" href="#contact" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="emailModal">
       <span class="ink-text" data-text="联系邮箱">联系邮箱</span>
     </a>
+
+    <section class="profile" aria-label="个人简介与链接">
+      <p class="profile-intro">
+        <span id="greeting" class="ink-text" data-text="你好">你好</span>，我是一只落殇；这里是我的水墨个人主页。
+      </p>
+      <nav class="profile-links" aria-label="主页链接">
+        <a href="https://github.com/yizhiluoshang" target="_blank" rel="noopener noreferrer">GitHub 主页</a>
+        <a href="mailto:yizhiluoshang@gmail.com">邮件联系</a>
+      </nav>
+      <figure class="qr-card">
+        <img src="site-qr.svg" alt="扫码访问一只落殇的个人主页" width="120" height="120" loading="lazy">
+        <figcaption>扫码访问本站</figcaption>
+      </figure>
+    </section>
   </main>
+
+  <noscript>
+    <p class="noscript-note">当前页面的水墨动画需要 JavaScript；文字、邮箱和链接仍可正常查看。</p>
+  </noscript>
 
   <footer class="footer-record">
     <a class="record-text ink-text" data-text="湘ICP备2026024311号" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">湘ICP备2026024311号</a>
@@ -101,6 +123,6 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script defer src="https://events.vercount.one/js"></script>
-  <script defer src="app.js?v=20261201-02"></script>
+  <script defer src="app.js?v=20261201-03"></script>
 </body>
 </html>
