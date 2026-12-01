@@ -96,37 +96,6 @@ body {
   pointer-events: auto;
 }
 
-.profile-intro {
-  margin: 0;
-  font-size: 1.05rem;
-  line-height: 1.8;
-  text-align: center;
-}
-
-.profile-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-}
-
-.profile-links a {
-  color: var(--ink);
-  text-decoration: none;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 8px 18px;
-  font-size: 0.95rem;
-  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
-}
-
-.profile-links a:hover,
-.profile-links a:focus-visible {
-  background: var(--ink);
-  color: var(--paper);
-  outline: none;
-}
-
 .qr-card {
   margin: 0;
   display: flex;
@@ -427,10 +396,6 @@ body {
 
   .profile {
     gap: 10px;
-  }
-
-  .profile-intro {
-    font-size: 0.95rem;
   }
 
   .qr-card img {
