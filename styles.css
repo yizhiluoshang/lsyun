@@ -92,6 +92,7 @@ body {
 
 .hero p {
   display: block;
+  width: 100%;
   margin: 0;
   font-size: 1.35rem;
   max-width: 100%;
@@ -99,13 +100,37 @@ body {
   overflow-wrap: break-word;
 }
 
-.noscript-note {
+.noscript-note,
+.canvas-fallback {
   position: relative;
   z-index: 2;
   margin: 12px;
   text-align: center;
   font-size: 0.9rem;
   color: var(--muted-ink);
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(72px, calc(env(safe-area-inset-bottom) + 56px));
+  z-index: 4;
+  max-width: calc(100vw - 40px);
+  padding: 10px 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.95rem;
+  line-height: 1.4;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: opacity 0.25s ease;
+}
+
+.toast.is-visible {
+  opacity: 1;
 }
 
 .record-text,
