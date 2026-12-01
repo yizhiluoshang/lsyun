@@ -741,7 +741,9 @@ class SceneEngine {
 function syncVisitCounter() {
   const counter = byId('vercount_value_site_pv');
   if (!counter) return;
+  const container = counter.closest('#visit-counter');
   const value = counter.textContent.trim() || '0';
+  if (container && value !== '0') container.classList.remove('is-unavailable');
   counter.dataset.text = value;
   counter.style.animation = 'none';
   void counter.offsetWidth;
