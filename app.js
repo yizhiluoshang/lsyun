@@ -12,7 +12,7 @@ const CONFIG = {
   rippleCount: IS_IOS ? 4 : 5,
   splashParticles: IS_IOS ? 14 : 20,
   riseParticles: IS_IOS ? 2 : 3,
-  textParticleRatio: IS_IOS ? 0.3 : 0.38,
+  textParticleRatio: IS_IOS ? 0.25 : 0.38,
   particleCounts: {
     small: 16,
     medium: 24,
@@ -360,6 +360,14 @@ class TextParticleField {
       const particleOpacity = particle.opacity * fade;
       if (particleOpacity < 0.01) return;
 
+      if (IS_IOS) {
+        const dotSize = particle.size * 2.1;
+        ctx.globalAlpha = particleOpacity;
+        ctx.fillStyle = rgba(this.rgb, 1);
+        ctx.fillRect(particle.x - dotSize, particle.y - dotSize, dotSize * 2, dotSize * 2);
+        return;
+      }
+
       const roundedSize = Math.round(particle.size * particle.scale);
       const gradientKey = `${this.rgb.r}_${this.rgb.g}_${this.rgb.b}_${roundedSize}`;
       let gradient = TextParticleField.sizeGradientCache.get(gradientKey);
@@ -599,6 +607,7 @@ class SceneEngine {
     };
 
     this.rafId = null;
+    this.lastFrameTime = 0;
     this.resizeTimer = 0;
 
     this.onResize = this.onResize.bind(this);
@@ -734,8 +743,13 @@ class SceneEngine {
   }
 
   loop(time) {
+    if (IS_IOS && time - this.lastFrameTime < 32) {
+      this.rafId = window.requestAnimationFrame((nextTime) => this.loop(nextTime));
+      return;
+    }
+    this.lastFrameTime = time;
+
     try {
-      this.bgCtx.clearRect(0, 0, this.width, this.height);
       this.bgCtx.fillStyle = rgba(this.paperRgb, 1);
       this.bgCtx.fillRect(0, 0, this.width, this.height);
 
@@ -784,7 +798,6 @@ class SceneEngine {
   }
 
   renderStatic() {
-    this.bgCtx.clearRect(0, 0, this.width, this.height);
     this.bgCtx.fillStyle = rgba(this.paperRgb, 1);
     this.bgCtx.fillRect(0, 0, this.width, this.height);
     this.glowLayers.forEach((glow) => glow.draw(this.bgCtx));
