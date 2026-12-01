@@ -674,15 +674,6 @@ class SceneEngine {
     window.cancelAnimationFrame(this.rafId);
     this.rafId = null;
   }
-
-  destroy() {
-    this.stop();
-    window.removeEventListener('resize', this.onResize);
-    this.ink.removeEventListener('mousemove', this.onMouseMove);
-    this.ink.removeEventListener('touchmove', this.onTouchMove);
-    this.ink.removeEventListener('mousedown', this.onMouseDown);
-    this.ink.removeEventListener('touchstart', this.onTouchStart);
-  }
 }
 
 function syncVisitCounter() {
