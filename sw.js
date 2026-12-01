@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lsyun-shell-v19';
+const CACHE_NAME = 'lsyun-shell-v21';
 const APP_SHELL = [
   './',
   './index.html',
@@ -12,7 +12,9 @@ const APP_SHELL = [
   './favicon.ico',
   './og-cover.jpg',
   './assets/favicon.svg',
-  './mashan-subset.ttf'
+  './mashan-subset.ttf',
+  './robots.txt',
+  './sitemap.xml'
 ];
 
 self.addEventListener('install', (event) => {
@@ -36,7 +38,10 @@ self.addEventListener('activate', (event) => {
 function cacheResponse(request, response) {
   if (!response.ok || response.status === 404 || response.status === 500) return;
   const copy = response.clone();
-  caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+  const cacheUrl = new URL(request.url);
+  cacheUrl.search = '';
+  const cacheKey = new Request(cacheUrl.toString(), { method: request.method });
+  caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, copy));
 }
 
 self.addEventListener('fetch', (event) => {
@@ -62,7 +67,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.match(request).then((cached) => {
+    caches.match(request, { ignoreSearch: true }).then((cached) => {
       const network = fetch(request)
         .then((response) => {
           cacheResponse(request, response);

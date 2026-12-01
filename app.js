@@ -34,19 +34,24 @@ function rgba(rgb, alpha) {
 }
 
 class GradientCache {
-  constructor() {
+  constructor(maxEntries = 64) {
     this.cache = new Map();
+    this.maxEntries = maxEntries;
   }
 
   get(ctx, opacity, size, rgb) {
     const key = `${rgb.r}_${rgb.g}_${rgb.b}_${Math.round(opacity * 100)}_${Math.round(size)}`;
-    if (!this.cache.has(key)) {
-      const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, size * 2);
+    let gradient = this.cache.get(key);
+    if (!gradient) {
+      if (this.cache.size >= this.maxEntries) {
+        this.cache.delete(this.cache.keys().next().value);
+      }
+      gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, size * 2);
       gradient.addColorStop(0, rgba(rgb, opacity));
       gradient.addColorStop(1, rgba(rgb, 0));
       this.cache.set(key, gradient);
     }
-    return this.cache.get(key);
+    return gradient;
   }
 }
 
@@ -248,6 +253,7 @@ class SplashParticle {
 class TextParticleField {
   static particleCache = null;
   static sizeGradientCache = new Map();
+  static sizeGradientCacheLimit = 64;
 
   static getParticles() {
     if (TextParticleField.particleCache) return TextParticleField.particleCache;
@@ -283,10 +289,11 @@ class TextParticleField {
     return particles;
   }
 
-  constructor(x, y, rgb) {
+  constructor(x, y, rgb, engine) {
     this.x = x;
     this.y = y;
     this.rgb = rgb;
+    this.engine = engine;
     this.particles = [];
     this.age = 0;
     this.maxAge = 85;
@@ -310,7 +317,7 @@ class TextParticleField {
         originX: this.x + sourcePoint.relativeX,
         originY: this.y + sourcePoint.relativeY,
         size: Math.random() * 3.2 + 2.1,
-        opacity: Math.random() * 0.22 + 0.82,
+        opacity: Math.min(Math.random() * 0.22 + 0.82, 1),
         speedX: (Math.random() - 0.5) * 16,
         speedY: (Math.random() - 0.5) * 16,
         rotation: Math.random() * Math.PI * 2,
@@ -340,6 +347,7 @@ class TextParticleField {
   draw(ctx) {
     const progress = this.age / this.maxAge;
     const fade = progress > 0.72 ? 1 - (progress - 0.72) / 0.28 : 1;
+    const dpr = this.engine.dpr || 1;
 
     ctx.save();
     this.particles.forEach((particle) => {
@@ -350,6 +358,10 @@ class TextParticleField {
       const gradientKey = `${this.rgb.r}_${this.rgb.g}_${this.rgb.b}_${roundedSize}`;
       let gradient = TextParticleField.sizeGradientCache.get(gradientKey);
       if (!gradient) {
+        if (TextParticleField.sizeGradientCache.size >= TextParticleField.sizeGradientCacheLimit) {
+          const oldestKey = TextParticleField.sizeGradientCache.keys().next().value;
+          TextParticleField.sizeGradientCache.delete(oldestKey);
+        }
         gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, roundedSize * 2.1);
         gradient.addColorStop(0, rgba(this.rgb, 1));
         gradient.addColorStop(0.5, rgba(this.rgb, 0.5));
@@ -357,7 +369,7 @@ class TextParticleField {
         TextParticleField.sizeGradientCache.set(gradientKey, gradient);
       }
 
-      ctx.setTransform(1, 0, 0, 1, particle.x, particle.y);
+      ctx.setTransform(dpr, 0, 0, dpr, particle.x * dpr, particle.y * dpr);
       ctx.rotate(particle.rotation);
       ctx.globalAlpha = particleOpacity;
       ctx.fillStyle = gradient;
@@ -383,7 +395,7 @@ class Splash {
     this.y = y;
     this.ripples = [];
     this.particles = [];
-    this.textField = new TextParticleField(x, y, engine.rgb);
+    this.textField = new TextParticleField(x, y, engine.rgb, engine);
     this.createSplash();
   }
 
@@ -428,15 +440,7 @@ class Splash {
 
   draw(ctx) {
     this.ripples.forEach((ripple) => ripple.draw(ctx));
-    this.particles.forEach((particle) => {
-      ctx.save();
-      ctx.translate(particle.x, particle.y);
-      ctx.fillStyle = this.engine.cache.get(ctx, particle.opacity, particle.size, this.engine.rgb);
-      ctx.beginPath();
-      ctx.arc(0, 0, particle.size * 2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    });
+    this.particles.forEach((particle) => particle.draw(ctx));
     if (this.textField) this.textField.draw(ctx);
   }
 }
@@ -490,10 +494,15 @@ class Mountain {
     ctx.lineTo(-this.width / 2, 0);
     ctx.closePath();
 
-    const gradient = ctx.createLinearGradient(0, -this.height, 0, 0);
-    gradient.addColorStop(0, rgba(this.engine.rgb, this.opacity));
-    gradient.addColorStop(1, rgba(this.engine.rgb, 0));
-    ctx.fillStyle = gradient;
+    const rgb = this.engine.rgb;
+    const gradientKey = `${rgb.r}_${rgb.g}_${rgb.b}_${Math.round(this.opacity * 100)}_${Math.round(this.height)}`;
+    if (!this.gradient || this.gradientKey !== gradientKey) {
+      this.gradient = ctx.createLinearGradient(0, -this.height, 0, 0);
+      this.gradient.addColorStop(0, rgba(rgb, this.opacity));
+      this.gradient.addColorStop(1, rgba(rgb, 0));
+      this.gradientKey = gradientKey;
+    }
+    ctx.fillStyle = this.gradient;
     ctx.fill();
     ctx.restore();
   }
@@ -531,14 +540,23 @@ class GlowLayer {
   draw(ctx) {
     const pulse = Math.sin(this.pulsePhase) * 0.25 + 0.75;
     const paper = this.engine.paperRgb;
-    const gradient = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.size);
-    gradient.addColorStop(0, rgba(paper, this.opacity * pulse));
-    gradient.addColorStop(0.5, rgba(paper, this.opacity * pulse * 0.5));
-    gradient.addColorStop(1, rgba(paper, 0));
-    ctx.fillStyle = gradient;
+    const paperKey = `${paper.r}_${paper.g}_${paper.b}`;
+    if (!this.gradient || this.paperKey !== paperKey || this.gradientSize !== this.size) {
+      this.gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, this.size);
+      this.gradient.addColorStop(0, rgba(paper, 1));
+      this.gradient.addColorStop(0.5, rgba(paper, 0.5));
+      this.gradient.addColorStop(1, rgba(paper, 0));
+      this.paperKey = paperKey;
+      this.gradientSize = this.size;
+    }
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.globalAlpha = this.opacity * pulse;
+    ctx.fillStyle = this.gradient;
     ctx.beginPath();
-    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.arc(0, 0, this.size, 0, Math.PI * 2);
     ctx.fill();
+    ctx.restore();
   }
 }
 
@@ -598,18 +616,22 @@ class SceneEngine {
   resize() {
     this.width = window.innerWidth;
     this.height = window.innerHeight;
-    this.ink.width = this.width;
-    this.ink.height = this.height;
-    this.background.width = this.width;
-    this.background.height = this.height;
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.ink.width = Math.round(this.width * this.dpr);
+    this.ink.height = Math.round(this.height * this.dpr);
+    this.background.width = Math.round(this.width * this.dpr);
+    this.background.height = Math.round(this.height * this.dpr);
+    this.inkCtx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.bgCtx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     this.syncParticleCount();
   }
 
   syncParticleCount() {
-    this.particles = Array.from(
-      { length: this.particleCount() },
-      () => new AmbientParticle(this),
-    );
+    const target = this.particleCount();
+    while (this.particles.length < target) {
+      this.particles.push(new AmbientParticle(this));
+    }
+    if (this.particles.length > target) this.particles.length = target;
   }
 
   particleCount() {
@@ -622,7 +644,6 @@ class SceneEngine {
   }
 
   initScene() {
-    this.particles = Array.from({ length: this.particleCount() }, () => new AmbientParticle(this));
     this.mountains = Array.from({ length: 5 }, () => new Mountain(this));
     this.glowLayers = Array.from({ length: 7 }, () => new GlowLayer(this));
   }
@@ -685,7 +706,7 @@ class SceneEngine {
 
   loop(time) {
     try {
-      this.bgCtx.clearRect(0, 0, this.background.width, this.background.height);
+      this.bgCtx.clearRect(0, 0, this.width, this.height);
 
       this.glowLayers.forEach((glow) => {
         if (!this.reducedMotion) glow.update();
@@ -698,7 +719,7 @@ class SceneEngine {
       });
 
       this.inkCtx.fillStyle = rgba(this.paperRgb, 0.032);
-      this.inkCtx.fillRect(0, 0, this.ink.width, this.ink.height);
+      this.inkCtx.fillRect(0, 0, this.width, this.height);
 
       this.particles.forEach((particle) => {
         if (!this.reducedMotion) particle.update(time);
@@ -722,7 +743,7 @@ class SceneEngine {
   }
 
   renderStatic() {
-    this.bgCtx.clearRect(0, 0, this.background.width, this.background.height);
+    this.bgCtx.clearRect(0, 0, this.width, this.height);
     this.glowLayers.forEach((glow) => glow.draw(this.bgCtx));
     this.mountains.forEach((mountain) => mountain.draw(this.bgCtx));
     this.particles.forEach((particle) => particle.draw(this.inkCtx));
