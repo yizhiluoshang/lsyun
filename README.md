@@ -33,7 +33,7 @@ npm run verify:assets
 - `app.js`：水墨粒子场景动画、主题色适配、访问量计数与 Service Worker 注册
 - `styles.css`：水墨主题、深色模式、移动端适配、焦点可见性与邮箱按钮样式
 - `manifest.webmanifest`：PWA 安装清单；当前标准清单不支持按明暗主题分别声明系统主题色
-- `sw.js`：首页静态资源离线缓存；HTML 优先网络更新，静态资源采用缓存与后台更新结合，离线失败返回 503 兜底响应
+- `sw.js`：首页静态资源离线缓存；HTML 优先网络更新，静态资源采用缓存与后台更新结合；离线根路径回首页，其他未命中路径回 404 页，资源失败返回 503 兜底响应
 - `edgeone.json`：EdgeOne 跳转规则、安全响应头、`frame-ancestors` 与缓存策略配置
 - `mashan-subset.ttf`：页面书法字体子集
 - `og-cover.jpg`：社交分享封面
@@ -46,7 +46,7 @@ npm run verify:assets
 2. 更新 `sw.js` 时提升 `CACHE_NAME`，确保旧缓存被清理。
 3. 在 EdgeOne / Pages 后台确认 `http://`、裸域名和 `www` 域名都能按预期跳转到正式 HTTPS 地址，并确认强制 HTTPS 已开启。
 4. PWA 图标位于根目录：`apple-touch-icon.png`、`icon-192.png`、`icon-512.png`。
-5. 访问量计数依赖第三方 Vercount 脚本；脚本加载失败、中断或 3 秒后仍未写入数值时，页面会隐藏计数区域；若脚本稍后成功写入真实数值，计数区域会重新显示。
+5. 访问量计数依赖第三方 Vercount 脚本；监听范围覆盖整个计数容器，脚本加载失败、中断或 3 秒后仍未写入数值时，页面会隐藏计数区域；若脚本稍后成功写入真实数值，计数区域会重新显示。
 6. `sitemap.xml` 的 `lastmod` 应在页面内容更新后同步维护。
 
 ## 静态资源

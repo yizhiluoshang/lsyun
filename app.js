@@ -767,11 +767,13 @@ function initVisitCounter() {
     markUnavailable();
   }
 
-  new MutationObserver(syncVisitCounter).observe(counter, {
-    characterData: true,
-    childList: true,
-    subtree: true,
-  });
+  if (container) {
+    new MutationObserver(syncVisitCounter).observe(container, {
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
+  }
   window.setTimeout(syncVisitCounter, 800);
   window.setTimeout(syncVisitCounter, 2000);
   window.setTimeout(() => {

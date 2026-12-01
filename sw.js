@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lsyun-shell-v18';
+const CACHE_NAME = 'lsyun-shell-v19';
 const APP_SHELL = [
   './',
   './index.html',
@@ -53,7 +53,10 @@ self.addEventListener('fetch', (event) => {
           cacheResponse(request, response);
           return response;
         })
-        .catch(() => caches.match('./index.html'))
+        .catch(() => {
+          const fallback = new URL(request.url).pathname === '/' ? './index.html' : './404.html';
+          return caches.match(fallback);
+        })
     );
     return;
   }
