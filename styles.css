@@ -151,6 +151,14 @@ body {
   outline: none;
 }
 
+a:focus-visible,
+.contact-link:focus-visible,
+.record-text:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
 .contact-link {
   position: relative;
   z-index: 1;
@@ -202,11 +210,6 @@ body {
   color: #fff;
 }
 
-.contact-link:focus,
-.contact-link:focus-visible {
-  outline: none;
-}
-
 .contact-link:focus::before,
 .contact-link:focus-visible::before {
   transform: translate(-50%, -50%) rotate(45deg) scale(0);
@@ -216,12 +219,6 @@ body {
 .contact-link:focus span,
 .contact-link:focus-visible span {
   color: var(--ink);
-}
-
-a.record-text:focus,
-a.record-text:focus-visible {
-  outline: none;
-  border-radius: 4px;
 }
 
 .contact-link span {
