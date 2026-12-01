@@ -16,9 +16,12 @@ const byId = (id) => document.getElementById(id);
 function parseRgb(color) {
   const value = (color || '').trim();
   if (value.startsWith('#')) {
-    const hex = value.slice(1);
-    const full = hex.length === 3 ? hex.split('').map((char) => char + char).join('') : hex;
-    const num = parseInt(full, 16);
+    let hex = value.slice(1);
+    if (hex.length === 3 || hex.length === 4) {
+      hex = hex.split('').map((char) => char + char).join('');
+    }
+    if (hex.length === 8) hex = hex.slice(0, 6);
+    const num = parseInt(hex, 16);
     return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
   }
   const match = value.match(/rgba?\(([^)]+)\)/);
@@ -234,6 +237,7 @@ class SplashParticle {
   update() {
     this.x += (this.speedX || 0) * 0.98;
     this.y += (this.speedY || 0) * 0.98;
+    if (this.speedX) this.speedX *= 0.985;
     if (this.speedY) this.speedY *= 0.985;
     this.opacity *= 0.975;
     return this.opacity >= 0.04;
@@ -594,6 +598,7 @@ class SceneEngine {
     this.onTouchMove = this.onTouchMove.bind(this);
     this.onMouseDown = this.onMouseDown.bind(this);
     this.onTouchStart = this.onTouchStart.bind(this);
+    this.onTouchEnd = this.onTouchEnd.bind(this);
 
     this.resize();
     window.addEventListener('resize', this.onResize);
@@ -624,6 +629,9 @@ class SceneEngine {
     this.inkCtx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     this.bgCtx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     this.syncParticleCount();
+    this.mountains.forEach((mountain) => mountain.reset());
+    this.glowLayers.forEach((layer) => layer.reset());
+    if (this.reducedMotion) this.renderStatic();
   }
 
   syncParticleCount() {
@@ -653,6 +661,8 @@ class SceneEngine {
     this.ink.addEventListener('touchmove', this.onTouchMove, { passive: false });
     this.ink.addEventListener('mousedown', this.onMouseDown);
     this.ink.addEventListener('touchstart', this.onTouchStart, { passive: false });
+    this.ink.addEventListener('touchend', this.onTouchEnd);
+    this.ink.addEventListener('touchcancel', this.onTouchEnd);
   }
 
   updatePointer(x, y) {
@@ -702,6 +712,11 @@ class SceneEngine {
     const rect = this.ink.getBoundingClientRect();
     const touch = event.touches[0];
     this.addSplash(touch.clientX - rect.left, touch.clientY - rect.top);
+  }
+
+  onTouchEnd() {
+    this.pointer.pressure = 0;
+    this.pointer.lastTime = 0;
   }
 
   loop(time) {
@@ -799,7 +814,7 @@ function initVisitCounter() {
   window.setTimeout(syncVisitCounter, 2000);
   window.setTimeout(() => {
     if (counter.textContent.trim() === '0') markUnavailable();
-  }, 3000);
+  }, 6000);
 }
 
 function initScene() {
