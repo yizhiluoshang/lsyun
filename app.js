@@ -19,6 +19,7 @@ const CONFIG = {
     large: 34,
     desktop: 46,
   },
+
 };
 
 const byId = (id) => document.getElementById(id);
