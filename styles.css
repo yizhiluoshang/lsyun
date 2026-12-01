@@ -175,7 +175,7 @@ body {
   left: 50%;
   width: 300%;
   height: 300%;
-  background: var(--ink);
+  background: linear-gradient(135deg, #333 0%, #000 100%);
   transform: translate(-50%, -50%) rotate(45deg) scale(0);
   transition: transform 0.5s ease, opacity 0.5s ease;
   z-index: 0;
@@ -189,8 +189,17 @@ body {
   }
 
   .contact-link:hover span {
-    color: var(--on-accent);
+    color: #fff;
   }
+}
+
+.contact-link:active::before {
+  transform: translate(-50%, -50%) rotate(45deg) scale(1);
+  opacity: 1;
+}
+
+.contact-link:active span {
+  color: #fff;
 }
 
 .contact-link:focus,

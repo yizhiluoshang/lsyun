@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lsyun-shell-v9';
+const CACHE_NAME = 'lsyun-shell-v10';
 const APP_SHELL = [
   '/lsyun/',
   '/lsyun/index.html',
