@@ -481,11 +481,13 @@ class Mountain {
   reset() {
     const { width, height } = this.engine;
     this.x = Math.random() * width;
-    this.y = height + 220;
+    this.y = height - 24;
     this.width = Math.random() * 420 + 310;
     this.height = Math.random() * 310 + 210;
     this.opacity = Math.random() * 0.32 + 0.14;
     this.speed = Math.random() * 0.28 + 0.09;
+    this.direction = Math.random() < 0.5 ? -1 : 1;
+    this.speedX = this.direction * this.speed;
     this.points = this.generatePoints();
   }
 
@@ -501,8 +503,10 @@ class Mountain {
   }
 
   update() {
-    this.y -= this.speed;
-    if (this.y + this.height < 0) this.reset();
+    this.x += this.speedX;
+    const halfWidth = this.width / 2;
+    if (this.x < -halfWidth) this.x = this.engine.width + halfWidth;
+    else if (this.x > this.engine.width + halfWidth) this.x = -halfWidth;
   }
 
   draw(ctx) {
