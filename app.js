@@ -3,21 +3,47 @@
 const CONFIG = {
   particleText: '落殇',
   maxSplashes: 5,
+  particleCounts: {
+    small: 20,
+    medium: 32,
+    large: 48,
+    desktop: 65,
+  },
 };
 
 const byId = (id) => document.getElementById(id);
+
+function parseRgb(color) {
+  const value = (color || '').trim();
+  if (value.startsWith('#')) {
+    const hex = value.slice(1);
+    const full = hex.length === 3 ? hex.split('').map((char) => char + char).join('') : hex;
+    const num = parseInt(full, 16);
+    return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+  }
+  const match = value.match(/rgba?\(([^)]+)\)/);
+  if (match) {
+    const [r, g, b] = match[1].split(',').map((part) => Number(part.trim()));
+    return { r, g, b };
+  }
+  return { r: 0, g: 0, b: 0 };
+}
+
+function rgba(rgb, alpha) {
+  return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${alpha})`;
+}
 
 class GradientCache {
   constructor() {
     this.cache = new Map();
   }
 
-  get(ctx, opacity, size) {
-    const key = `${Math.round(opacity * 100)}_${Math.round(size)}`;
+  get(ctx, opacity, size, rgb) {
+    const key = `${rgb.r}_${rgb.g}_${rgb.b}_${Math.round(opacity * 100)}_${Math.round(size)}`;
     if (!this.cache.has(key)) {
       const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, size * 2);
-      gradient.addColorStop(0, `rgba(0, 0, 0, ${opacity})`);
-      gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      gradient.addColorStop(0, rgba(rgb, opacity));
+      gradient.addColorStop(1, rgba(rgb, 0));
       this.cache.set(key, gradient);
     }
     return this.cache.get(key);
@@ -75,7 +101,7 @@ class AmbientParticle {
   draw(ctx) {
     ctx.save();
     ctx.translate(this.x, this.y);
-    ctx.fillStyle = this.engine.cache.get(ctx, this.opacity, this.size);
+    ctx.fillStyle = this.engine.cache.get(ctx, this.opacity, this.size, this.engine.rgb);
     ctx.beginPath();
     ctx.arc(0, 0, this.size * 2, 0, Math.PI * 2);
     ctx.fill();
@@ -84,7 +110,8 @@ class AmbientParticle {
 }
 
 class MouseTrail {
-  constructor(x, y, angle, pressure) {
+  constructor(engine, x, y, angle, pressure) {
+    this.engine = engine;
     this.x = x;
     this.y = y;
     this.angle = angle;
@@ -134,8 +161,8 @@ class MouseTrail {
       tail.x,
       tail.y,
     );
-    gradient.addColorStop(0, `rgba(0, 0, 0, ${this.opacity})`);
-    gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    gradient.addColorStop(0, rgba(this.engine.rgb, this.opacity));
+    gradient.addColorStop(1, rgba(this.engine.rgb, 0));
     ctx.strokeStyle = gradient;
     ctx.lineWidth = this.size;
     ctx.lineCap = 'round';
@@ -145,7 +172,7 @@ class MouseTrail {
     this.trail.forEach((point, index) => {
       const dotSize = this.size * 0.55 * (1 - index / this.trail.length);
       const dotOpacity = this.opacity * (1 - index / this.trail.length) * 0.55;
-      ctx.fillStyle = `rgba(0, 0, 0, ${dotOpacity})`;
+      ctx.fillStyle = rgba(this.engine.rgb, dotOpacity);
       ctx.beginPath();
       ctx.arc(point.x, point.y, dotSize, 0, Math.PI * 2);
       ctx.fill();
@@ -154,7 +181,8 @@ class MouseTrail {
 }
 
 class Ripple {
-  constructor(x, y, strength, delay) {
+  constructor(engine, x, y, strength, delay) {
+    this.engine = engine;
     this.x = x;
     this.y = y;
     this.radius = 1;
@@ -180,7 +208,7 @@ class Ripple {
   draw(ctx) {
     if (!this.started) return;
     ctx.beginPath();
-    ctx.strokeStyle = `rgba(0, 0, 0, ${this.opacity})`;
+    ctx.strokeStyle = rgba(this.engine.rgb, this.opacity);
     ctx.lineWidth = 3.2;
     ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
     ctx.stroke();
@@ -225,9 +253,10 @@ class TextParticleField {
     return particles;
   }
 
-  constructor(x, y) {
+  constructor(x, y, rgb) {
     this.x = x;
     this.y = y;
+    this.rgb = rgb;
     this.particles = [];
     this.age = 0;
     this.maxAge = 85;
@@ -288,13 +317,14 @@ class TextParticleField {
       if (particleOpacity < 0.01) return;
 
       const roundedSize = Math.round(particle.size * particle.scale);
-      let gradient = TextParticleField.sizeGradientCache.get(roundedSize);
+      const gradientKey = `${this.rgb.r}_${this.rgb.g}_${this.rgb.b}_${roundedSize}`;
+      let gradient = TextParticleField.sizeGradientCache.get(gradientKey);
       if (!gradient) {
         gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, roundedSize * 2.1);
-        gradient.addColorStop(0, 'rgba(0, 0, 0, 1)');
-        gradient.addColorStop(0.5, 'rgba(0, 0, 0, 0.5)');
-        gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        TextParticleField.sizeGradientCache.set(roundedSize, gradient);
+        gradient.addColorStop(0, rgba(this.rgb, 1));
+        gradient.addColorStop(0.5, rgba(this.rgb, 0.5));
+        gradient.addColorStop(1, rgba(this.rgb, 0));
+        TextParticleField.sizeGradientCache.set(gradientKey, gradient);
       }
 
       ctx.setTransform(1, 0, 0, 1, particle.x, particle.y);
@@ -323,7 +353,7 @@ class Splash {
     this.y = y;
     this.ripples = [];
     this.particles = [];
-    this.textField = new TextParticleField(x, y);
+    this.textField = new TextParticleField(x, y, engine.rgb);
     this.createSplash();
   }
 
@@ -331,6 +361,7 @@ class Splash {
     for (let i = 0; i < 9; i += 1) {
       const strength = 0.85 + Math.random() * 0.45;
       this.ripples.push(new Ripple(
+        this.engine,
         this.x + (Math.random() - 0.5) * 12,
         this.y + (Math.random() - 0.5) * 12,
         strength,
@@ -389,7 +420,7 @@ class Splash {
     this.particles.forEach((particle) => {
       ctx.save();
       ctx.translate(particle.x, particle.y);
-      ctx.fillStyle = this.engine.cache.get(ctx, particle.opacity, particle.size);
+      ctx.fillStyle = this.engine.cache.get(ctx, particle.opacity, particle.size, this.engine.rgb);
       ctx.beginPath();
       ctx.arc(0, 0, particle.size * 2, 0, Math.PI * 2);
       ctx.fill();
@@ -449,8 +480,8 @@ class Mountain {
     ctx.closePath();
 
     const gradient = ctx.createLinearGradient(0, -this.height, 0, 0);
-    gradient.addColorStop(0, `rgba(0, 0, 0, ${this.opacity})`);
-    gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    gradient.addColorStop(0, rgba(this.engine.rgb, this.opacity));
+    gradient.addColorStop(1, rgba(this.engine.rgb, 0));
     ctx.fillStyle = gradient;
     ctx.fill();
     ctx.restore();
@@ -506,6 +537,8 @@ class SceneEngine {
     this.inkCtx = this.ink.getContext('2d', { alpha: true });
     this.bgCtx = this.background.getContext('2d', { alpha: true });
     this.cache = new GradientCache();
+    this.themeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    this.readTheme();
     this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     this.trails = [];
@@ -534,8 +567,15 @@ class SceneEngine {
 
     this.resize();
     window.addEventListener('resize', this.onResize);
+    this.themeQuery.addEventListener('change', () => this.readTheme());
     this.initScene();
     this.bindEvents();
+  }
+
+  readTheme() {
+    const styles = getComputedStyle(document.body);
+    this.rgb = parseRgb(styles.getPropertyValue('--ink'));
+    this.paperRgb = parseRgb(styles.getPropertyValue('--paper'));
   }
 
   onResize() {
@@ -555,10 +595,10 @@ class SceneEngine {
   particleCount() {
     const { width, height } = this;
     const area = width * height;
-    if (width < 480 || area < 400000) return 20;
-    if (width < 768 || area < 700000) return 32;
-    if (width < 1200) return 48;
-    return 65;
+    if (width < 480 || area < 400000) return CONFIG.particleCounts.small;
+    if (width < 768 || area < 700000) return CONFIG.particleCounts.medium;
+    if (width < 1200) return CONFIG.particleCounts.large;
+    return CONFIG.particleCounts.desktop;
   }
 
   initScene() {
@@ -582,7 +622,7 @@ class SceneEngine {
     const now = Date.now();
 
     if (now - this.pointer.lastTime > 26 && this.pointer.pressure > 0.08) {
-      this.trails.push(new MouseTrail(x, y, angle, this.pointer.pressure));
+      this.trails.push(new MouseTrail(this, x, y, angle, this.pointer.pressure));
       this.pointer.lastTime = now;
     }
 
@@ -598,6 +638,7 @@ class SceneEngine {
   }
 
   onTouchMove(event) {
+    if (event.target.closest('a, button')) return;
     event.preventDefault();
     const rect = this.ink.getBoundingClientRect();
     const touch = event.touches[0];
@@ -615,6 +656,7 @@ class SceneEngine {
   }
 
   onTouchStart(event) {
+    if (event.target.closest('a, button')) return;
     event.preventDefault();
     const rect = this.ink.getBoundingClientRect();
     const touch = event.touches[0];
@@ -635,7 +677,7 @@ class SceneEngine {
         mountain.draw(this.bgCtx);
       });
 
-      this.inkCtx.fillStyle = 'rgba(248, 249, 250, 0.032)';
+      this.inkCtx.fillStyle = rgba(this.paperRgb, 0.032);
       this.inkCtx.fillRect(0, 0, this.ink.width, this.ink.height);
 
       this.particles.forEach((particle) => {
