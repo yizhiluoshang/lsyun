@@ -1,8 +1,28 @@
+@font-face {
+  font-family: "Ma Shan Zheng";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("mashan-subset.ttf") format("truetype");
+}
+
 :root {
   --paper: #f8f9fa;
   --ink: #000;
   --muted-ink: rgba(0, 0, 0, 0.3);
+  --card: #fff;
+  --line: rgba(0, 0, 0, 0.18);
   --font-brush: "Ma Shan Zheng", "楷体", "KaiTi", cursive;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #15171a;
+    --ink: #f4f5f6;
+    --muted-ink: rgba(244, 245, 246, 0.36);
+    --card: #22252a;
+    --line: rgba(244, 245, 246, 0.22);
+  }
 }
 
 * {
@@ -19,6 +39,7 @@ body {
   overflow: hidden;
   position: relative;
   background: var(--paper);
+  color: var(--ink);
   font-family: var(--font-brush);
 }
 
@@ -28,6 +49,7 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
+  touch-action: none;
 }
 
 #bg-canvas {
@@ -63,6 +85,77 @@ body {
 .hero p {
   margin: 0;
   font-size: 1.35rem;
+}
+
+.profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: 420px;
+  pointer-events: auto;
+}
+
+.profile-intro {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.profile-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.profile-links a {
+  color: var(--ink);
+  text-decoration: none;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-size: 0.95rem;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.profile-links a:hover,
+.profile-links a:focus-visible {
+  background: var(--ink);
+  color: var(--paper);
+  outline: none;
+}
+
+.qr-card {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.qr-card img {
+  width: 96px;
+  height: 96px;
+  padding: 8px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.qr-card figcaption {
+  font-size: 0.85rem;
+  color: var(--muted-ink);
+}
+
+.noscript-note {
+  position: relative;
+  z-index: 2;
+  margin: 12px;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--muted-ink);
 }
 
 .record-text,
@@ -230,7 +323,7 @@ body {
 .email {
   margin: 16px 0;
   padding: 12px;
-  color: #333;
+  color: var(--ink);
   font-size: 1.1rem;
   word-break: break-all;
   background: var(--paper);
@@ -319,12 +412,30 @@ body {
 }
 
 @media (max-width: 768px) {
+  .hero {
+    gap: 20px;
+    padding-bottom: 110px;
+  }
+
   .hero h1 {
     font-size: 2.6rem;
   }
 
   .hero p {
     font-size: 1.15rem;
+  }
+
+  .profile {
+    gap: 10px;
+  }
+
+  .profile-intro {
+    font-size: 0.95rem;
+  }
+
+  .qr-card img {
+    width: 76px;
+    height: 76px;
   }
 
   .record-text {
