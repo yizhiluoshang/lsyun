@@ -481,14 +481,11 @@ class Mountain {
   reset() {
     const { width, height } = this.engine;
     this.x = Math.random() * width;
+    this.y = height + 220;
     this.width = Math.random() * 420 + 310;
     this.height = Math.random() * 310 + 210;
-    this.targetY = height - 24;
-    this.y = this.engine.reducedMotion ? this.targetY : height + this.height;
     this.opacity = Math.random() * 0.32 + 0.14;
     this.speed = Math.random() * 0.28 + 0.09;
-    this.direction = Math.random() < 0.5 ? -1 : 1;
-    this.speedX = this.direction * this.speed;
     this.points = this.generatePoints();
   }
 
@@ -504,14 +501,8 @@ class Mountain {
   }
 
   update() {
-    this.x += this.speedX;
-    const halfWidth = this.width / 2;
-    if (this.x < -halfWidth) this.x = this.engine.width + halfWidth;
-    else if (this.x > this.engine.width + halfWidth) this.x = -halfWidth;
-
-    if (this.y > this.targetY) {
-      this.y = Math.max(this.targetY, this.y - this.speed);
-    }
+    this.y -= this.speed;
+    if (this.y + this.height < 0) this.reset();
   }
 
   draw(ctx) {
@@ -530,15 +521,10 @@ class Mountain {
     ctx.lineTo(-this.width / 2, 0);
     ctx.closePath();
 
-    const rgb = this.engine.rgb;
-    const gradientKey = `${rgb.r}_${rgb.g}_${rgb.b}_${Math.round(this.opacity * 100)}_${Math.round(this.height)}`;
-    if (!this.gradient || this.gradientKey !== gradientKey) {
-      this.gradient = ctx.createLinearGradient(0, -this.height, 0, 0);
-      this.gradient.addColorStop(0, rgba(rgb, this.opacity));
-      this.gradient.addColorStop(1, rgba(rgb, 0));
-      this.gradientKey = gradientKey;
-    }
-    ctx.fillStyle = this.gradient;
+    const gradient = ctx.createLinearGradient(0, -this.height, 0, 0);
+    gradient.addColorStop(0, rgba(this.engine.rgb, this.opacity));
+    gradient.addColorStop(1, rgba(this.engine.rgb, 0));
+    ctx.fillStyle = gradient;
     ctx.fill();
     ctx.restore();
   }
