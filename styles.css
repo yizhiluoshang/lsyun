@@ -208,15 +208,6 @@ body {
   color: #fff;
 }
 
-.ink-splash {
-  position: absolute;
-  pointer-events: none;
-  background: rgba(0, 0, 0, 0.1);
-  border-radius: 50%;
-  transform: scale(0);
-  animation: splash 0.6s ease-out forwards;
-}
-
 .footer-record {
   position: fixed;
   bottom: max(24px, env(safe-area-inset-bottom));
@@ -234,91 +225,6 @@ body {
   font-size: 0.9rem;
   letter-spacing: 1px;
   color: var(--ink);
-}
-
-.toast {
-  position: fixed;
-  bottom: 80px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 14px 28px;
-  background: rgba(0, 0, 0, 0.85);
-  color: #fff;
-  border-radius: 30px;
-  font-size: 1rem;
-  z-index: 9999;
-  opacity: 0;
-  transition: all 0.3s ease;
-  pointer-events: none;
-}
-
-.toast.show {
-  opacity: 1;
-  transform: translateX(-50%) translateY(-10px);
-}
-
-.email-modal {
-  position: fixed;
-  inset: 0;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.6);
-  z-index: 10000;
-}
-
-.email-modal.show {
-  display: flex;
-}
-
-.modal-content {
-  width: 100%;
-  max-width: 320px;
-  padding: 32px 40px;
-  background: #fff;
-  border-radius: 16px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-  text-align: center;
-}
-
-.modal-content h3 {
-  margin: 0 0 16px;
-  font-size: 1.4rem;
-}
-
-.email {
-  margin: 16px 0;
-  padding: 12px;
-  color: var(--ink);
-  font-size: 1.1rem;
-  word-break: break-all;
-  background: var(--paper);
-  border-radius: 8px;
-  cursor: pointer;
-  user-select: all;
-}
-
-.modal-content button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 12px;
-  padding: 10px 24px;
-  color: var(--ink);
-  font-size: 1rem;
-  border: 2px solid var(--ink);
-  border-radius: 25px;
-  background: transparent;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.modal-content button:hover {
-  background: var(--ink);
-  color: #fff;
 }
 
 @keyframes ink-fill {
@@ -370,13 +276,6 @@ body {
     border-color: var(--ink);
     transform: scale(1);
     opacity: 1;
-  }
-}
-
-@keyframes splash {
-  to {
-    transform: scale(2);
-    opacity: 0;
   }
 }
 
