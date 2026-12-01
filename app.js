@@ -689,6 +689,20 @@ function syncVisitCounter() {
 function initVisitCounter() {
   const counter = byId('vercount_value_site_pv');
   if (!counter) return;
+  const container = counter.closest('#visit-counter');
+  const countScript = document.querySelector('script[src*="vercount.one"]');
+
+  const markUnavailable = () => {
+    if (container) container.classList.add('is-unavailable');
+  };
+
+  if (countScript) {
+    countScript.addEventListener('error', markUnavailable);
+    countScript.addEventListener('abort', markUnavailable);
+  } else {
+    markUnavailable();
+  }
+
   new MutationObserver(syncVisitCounter).observe(counter, {
     characterData: true,
     childList: true,
