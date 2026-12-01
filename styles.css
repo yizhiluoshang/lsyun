@@ -91,6 +91,9 @@ body {
 .hero p {
   margin: 0;
   font-size: 1.35rem;
+  max-width: 100%;
+  line-height: 1.6;
+  overflow-wrap: break-word;
 }
 
 .noscript-note {
