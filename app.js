@@ -1,9 +1,9 @@
 'use strict';
 
-// Original luoshang-cloud particle behavior, adapted to the lsyun file layout.
 const CONFIG = {
   particleText: '落殇',
   maxSplashes: 5,
+  trailMax: 24,
   trailLength: 12,
   trailLife: 45,
   rippleCount: 9,
@@ -18,544 +18,671 @@ const CONFIG = {
   },
 };
 
-const EMAIL = 'lsyun@vip.qq.com';
 const byId = (id) => document.getElementById(id);
+const EMAIL = 'lsyun@vip.qq.com';
 let toastTimer = 0;
+
+function subscribeMediaQuery(query, handler) {
+  if (typeof query.addEventListener === 'function') {
+    query.addEventListener('change', handler);
+  } else if (typeof query.addListener === 'function') {
+    query.addListener(handler);
+  }
+}
 
 function showToast(message) {
   const toast = byId('toast');
   if (!toast) return;
 
   toast.textContent = message;
-  toast.classList.add('show');
+  toast.hidden = false;
+  toast.classList.add('is-visible');
   window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2200);
+  toastTimer = window.setTimeout(() => {
+    toast.classList.remove('is-visible');
+    toast.hidden = true;
+  }, 1800);
 }
 
-// Keep the original iframe protection and shortcut guards.
-(function protectPage() {
-  if (window.top !== window.self) {
-    try {
-      window.top.location = window.self.location;
-    } catch {
-      // The fallback page below still runs when direct navigation is blocked.
+function parseRgb(color) {
+  const value = (color || '').trim();
+  if (value.startsWith('#')) {
+    let hex = value.slice(1);
+    if (hex.length === 3 || hex.length === 4) {
+      hex = hex.split('').map((char) => char + char).join('');
     }
-    document.body.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100vh;font-family:serif;color:#333;text-align:center;padding:20px;background:#f8f9fa"><div><h2 style="margin-bottom:12px">落殇云 · 版权保护</h2><p>本页面禁止在 iframe 中嵌入。<br>请直接在新标签页打开原页面。</p></div></div>';
-    throw new Error('Protected');
+    if (hex.length === 8) hex = hex.slice(0, 6);
+    const num = parseInt(hex, 16);
+    return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+  }
+  const match = value.match(/rgba?\(([^)]+)\)/);
+  if (match) {
+    const [r, g, b] = match[1].split(',').map((part) => Number(part.trim()));
+    return { r, g, b };
+  }
+  return { r: 0, g: 0, b: 0 };
+}
+
+function rgba(rgb, alpha) {
+  return `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${alpha})`;
+}
+
+class GradientCache {
+  constructor(maxEntries = 64) {
+    this.cache = new Map();
+    this.maxEntries = maxEntries;
   }
 
-  ['contextmenu', 'selectstart', 'dragstart', 'copy'].forEach((eventName) => {
-    document.addEventListener(eventName, (event) => event.preventDefault());
-  });
-
-  document.addEventListener('keydown', (event) => {
-    const key = event.key.toUpperCase();
-    const combo = event.ctrlKey;
-    const shift = event.shiftKey;
-    if (key === 'F12' ||
-      (combo && key === 'U') ||
-      (combo && shift && ['I', 'J', 'C'].includes(key)) ||
-      (combo && ['S', 'P', 'A'].includes(key)) ||
-      (combo && shift && key === 'S')) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
+  get(ctx, size, rgb) {
+    const key = `${rgb.r}_${rgb.g}_${rgb.b}_${Math.round(size)}`;
+    let gradient = this.cache.get(key);
+    if (!gradient) {
+      if (this.cache.size >= this.maxEntries) {
+        this.cache.delete(this.cache.keys().next().value);
+      }
+      gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, size * 2);
+      gradient.addColorStop(0, rgba(rgb, 1));
+      gradient.addColorStop(1, rgba(rgb, 0));
+      this.cache.set(key, gradient);
     }
-  }, true);
+    return gradient;
+  }
+}
 
-  let devtoolsOpen = false;
-  const threshold = 180;
-  const detectDevtools = () => {
-    if (devtoolsOpen) return;
-    if (Math.abs(window.outerWidth - window.innerWidth) > threshold ||
-      Math.abs(window.outerHeight - window.innerHeight) > threshold) {
-      devtoolsOpen = true;
-    }
-  };
-  window.setTimeout(detectDevtools, 2500);
-  window.setInterval(detectDevtools, 4500);
-})();
-
-(function initScene() {
-  const inkCanvas = byId('ink-canvas');
-  const backgroundCanvas = byId('bg-canvas');
-  if (!inkCanvas || !backgroundCanvas) return;
-
-  const inkCtx = inkCanvas.getContext('2d', { alpha: true });
-  const bgCtx = backgroundCanvas.getContext('2d', { alpha: true });
-  const fallback = byId('canvasFallback');
-  if (!inkCtx || !bgCtx) {
-    if (fallback) fallback.hidden = false;
-    return;
+class AmbientParticle {
+  constructor(engine) {
+    this.engine = engine;
+    this.reset();
   }
 
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let resizeTimer = 0;
-
-  function resize() {
-    inkCanvas.width = window.innerWidth;
-    inkCanvas.height = window.innerHeight;
-    backgroundCanvas.width = window.innerWidth;
-    backgroundCanvas.height = window.innerHeight;
+  reset() {
+    const { width, height } = this.engine;
+    this.x = Math.random() * width;
+    this.y = Math.random() * height;
+    this.size = Math.random() * 2 + 1;
+    this.originalSize = this.size;
+    this.opacity = Math.random() * 0.3 + 0.1;
+    this.originalOpacity = this.opacity;
+    this.speed = Math.random() * 0.5 + 0.2;
+    this.angle = Math.random() * Math.PI * 2;
+    this.wobble = Math.random() * Math.PI * 2;
+    this.wobbleSpeed = (Math.random() * 2 - 1) * 0.02;
+    this.life = 0;
+    this.maxLife = Math.random() * 200 + 100;
+    this.wind = Math.random() * 0.3 - 0.15;
   }
 
-  window.addEventListener('resize', () => {
-    window.clearTimeout(resizeTimer);
-    resizeTimer = window.setTimeout(resize, 80);
-  });
-  resize();
+  update(time) {
+    const field = Math.sin(this.x * 0.01 + time * 0.001) *
+      Math.cos(this.y * 0.01 + time * 0.001) * 2;
+    this.angle += field * 0.05;
+    this.wobble += this.wobbleSpeed;
 
-  const gradientCache = new Map();
-  function radialGradient(ctx, opacity, size) {
-    const key = `${Math.round(opacity * 100)}_${Math.round(size)}`;
-    if (!gradientCache.has(key)) {
-      const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, size * 2);
-      gradient.addColorStop(0, `rgba(0, 0, 0, ${opacity})`);
-      gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      gradientCache.set(key, gradient);
-    }
-    return gradientCache.get(key);
+    const wobbleX = Math.sin(this.wobble) * 2;
+    const wobbleY = Math.cos(this.wobble) * 2;
+
+    this.x += Math.cos(this.angle) * this.speed + wobbleX + this.wind;
+    this.y += Math.sin(this.angle) * this.speed + wobbleY;
+
+    if (this.x < -50) this.x = this.engine.width + 50;
+    if (this.x > this.engine.width + 50) this.x = -50;
+    if (this.y < -50) this.y = this.engine.height + 50;
+    if (this.y > this.engine.height + 50) this.y = -50;
+
+    const pulse = Math.sin(time * 0.003 + this.wobble) * 0.5 + 0.5;
+    this.size = this.originalSize * (1 + pulse * 0.5);
+    this.opacity = this.originalOpacity * (0.8 + pulse * 0.2);
+    this.life += 1;
+
+    if (this.life >= this.maxLife) this.reset();
   }
 
-  class AmbientParticle {
-    constructor() {
-      this.reset();
+  draw(ctx) {
+    ctx.globalAlpha = this.opacity;
+    ctx.fillStyle = this.engine.cache.get(ctx, this.size, this.engine.rgb);
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size * 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+}
+
+class MouseTrail {
+  constructor(engine, x, y, angle, pressure) {
+    this.engine = engine;
+    this.x = x;
+    this.y = y;
+    this.angle = angle;
+    this.size = Math.min(pressure * 11, 22);
+    this.opacity = Math.min(pressure * 0.85, 0.45);
+    this.maxTrailLength = CONFIG.trailLength;
+    this.trail = [{ x, y }];
+    this.life = 0;
+    this.maxLife = CONFIG.trailLife;
+    this.speedX = Math.cos(angle) * pressure * 3.2;
+    this.speedY = Math.sin(angle) * pressure * 3.2;
+  }
+
+  update() {
+    this.life += 1;
+    this.x -= this.speedX;
+    this.y -= this.speedY;
+
+    this.trail.unshift({ x: this.x, y: this.y });
+    if (this.trail.length > this.maxTrailLength) this.trail.pop();
+
+    this.speedX *= 0.94;
+    this.speedY *= 0.94;
+    this.opacity *= 0.94;
+    this.size *= 0.97;
+
+    return this.life < this.maxLife && this.opacity > 0.01;
+  }
+
+  draw(ctx) {
+    if (this.trail.length < 2) return;
+
+    ctx.beginPath();
+    ctx.moveTo(this.trail[0].x, this.trail[0].y);
+
+    for (let i = 1; i < this.trail.length - 1; i += 1) {
+      const midX = (this.trail[i].x + this.trail[i + 1].x) / 2;
+      const midY = (this.trail[i].y + this.trail[i + 1].y) / 2;
+      ctx.quadraticCurveTo(this.trail[i].x, this.trail[i].y, midX, midY);
     }
 
-    reset() {
-      this.x = Math.random() * inkCanvas.width;
-      this.y = Math.random() * inkCanvas.height;
-      this.size = Math.random() * 2 + 1;
-      this.originalSize = this.size;
-      this.opacity = Math.random() * 0.3 + 0.1;
-      this.originalOpacity = this.opacity;
-      this.speed = Math.random() * 0.5 + 0.2;
-      this.angle = Math.random() * Math.PI * 2;
-      this.wobble = Math.random() * Math.PI * 2;
-      this.wobbleSpeed = (Math.random() * 2 - 1) * 0.02;
-      this.life = 0;
-      this.maxLife = Math.random() * 200 + 100;
-      this.wind = Math.random() * 0.3 - 0.15;
-      return this;
-    }
+    const tail = this.trail[this.trail.length - 1];
+    ctx.lineTo(tail.x, tail.y);
 
-    update(time) {
-      const field = Math.sin(this.x * 0.01 + time * 0.001) *
-        Math.cos(this.y * 0.01 + time * 0.001) * 2;
-      this.angle += field * 0.05;
-      this.wobble += this.wobbleSpeed;
-      const wobbleX = Math.sin(this.wobble) * 2;
-      const wobbleY = Math.cos(this.wobble) * 2;
+    const color = this.engine.rgb;
+    ctx.strokeStyle = rgba(color, this.opacity);
+    ctx.lineWidth = this.size;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+    ctx.shadowBlur = 3;
 
-      this.x += Math.cos(this.angle) * this.speed + wobbleX + this.wind;
-      this.y += Math.sin(this.angle) * this.speed + wobbleY;
-
-      if (this.x < -50) this.x = inkCanvas.width + 50;
-      if (this.x > inkCanvas.width + 50) this.x = -50;
-      if (this.y < -50) this.y = inkCanvas.height + 50;
-      if (this.y > inkCanvas.height + 50) this.y = -50;
-
-      const pulse = Math.sin(time * 0.003 + this.wobble) * 0.5 + 0.5;
-      this.size = this.originalSize * (1 + pulse * 0.5);
-      this.opacity = this.originalOpacity * (0.8 + pulse * 0.2);
-      this.life += 1;
-      if (this.life >= this.maxLife) this.reset();
-    }
-
-    draw(ctx) {
-      ctx.save();
-      ctx.translate(this.x, this.y);
-      ctx.fillStyle = radialGradient(ctx, this.opacity, this.size);
+    this.trail.forEach((point, index) => {
+      const dotSize = this.size * 0.55 * (1 - index / this.trail.length);
+      const dotOpacity = this.opacity * (1 - index / this.trail.length) * 0.55;
+      ctx.fillStyle = rgba(color, dotOpacity);
       ctx.beginPath();
-      ctx.arc(0, 0, this.size * 2, 0, Math.PI * 2);
+      ctx.arc(point.x, point.y, dotSize, 0, Math.PI * 2);
       ctx.fill();
-      ctx.restore();
-    }
+    });
+    ctx.shadowBlur = 0;
+  }
+}
+
+class Ripple {
+  constructor(engine, x, y, strength, delay) {
+    this.engine = engine;
+    this.x = x;
+    this.y = y;
+    this.radius = 1;
+    this.maxRadius = 320 + strength * 110;
+    this.opacity = 0.85;
+    this.speed = 8.5 + strength * 3.2;
+    this.delay = delay || 0;
+    this.started = false;
   }
 
-  class MouseTrail {
-    constructor(x, y, angle, pressure) {
-      this.x = x;
-      this.y = y;
-      this.angle = angle;
-      this.size = Math.min(pressure * 11, 22);
-      this.opacity = Math.min(pressure * 0.85, 0.45);
-      this.trail = [{ x, y }];
-      this.maxTrailLength = CONFIG.trailLength;
-      this.life = 0;
-      this.maxLife = CONFIG.trailLife;
-      this.speedX = Math.cos(angle) * pressure * 3.2;
-      this.speedY = Math.sin(angle) * pressure * 3.2;
+  update() {
+    if (this.delay > 0) {
+      this.delay -= 1;
+      return true;
     }
+    if (!this.started) this.started = true;
 
-    update() {
-      this.life += 1;
-      this.x -= this.speedX;
-      this.y -= this.speedY;
-      this.trail.unshift({ x: this.x, y: this.y });
-      if (this.trail.length > this.maxTrailLength) this.trail.pop();
-
-      this.speedX *= 0.94;
-      this.speedY *= 0.94;
-      this.opacity *= 0.94;
-      this.size *= 0.97;
-      return this.life < this.maxLife && this.opacity > 0.01;
-    }
-
-    draw(ctx) {
-      if (this.trail.length < 2) return;
-
-      ctx.beginPath();
-      ctx.moveTo(this.trail[0].x, this.trail[0].y);
-      for (let i = 1; i < this.trail.length - 1; i += 1) {
-        const midX = (this.trail[i].x + this.trail[i + 1].x) / 2;
-        const midY = (this.trail[i].y + this.trail[i + 1].y) / 2;
-        ctx.quadraticCurveTo(this.trail[i].x, this.trail[i].y, midX, midY);
-      }
-      const tail = this.trail[this.trail.length - 1];
-      ctx.lineTo(tail.x, tail.y);
-
-      const gradient = ctx.createLinearGradient(this.trail[0].x, this.trail[0].y, tail.x, tail.y);
-      gradient.addColorStop(0, `rgba(0, 0, 0, ${this.opacity})`);
-      gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
-      ctx.strokeStyle = gradient;
-      ctx.lineWidth = this.size;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.stroke();
-      ctx.shadowBlur = 3;
-
-      this.trail.forEach((point, index) => {
-        const dotSize = this.size * 0.55 * (1 - index / this.trail.length);
-        const dotOpacity = this.opacity * (1 - index / this.trail.length) * 0.55;
-        ctx.fillStyle = `rgba(0, 0, 0, ${dotOpacity})`;
-        ctx.beginPath();
-        ctx.arc(point.x, point.y, dotSize, 0, Math.PI * 2);
-        ctx.fill();
-      });
-      ctx.shadowBlur = 0;
-    }
+    this.radius += this.speed;
+    this.opacity *= 0.965;
+    return this.opacity > 0.01 && this.radius < this.maxRadius;
   }
 
-  class Ripple {
-    constructor(x, y, strength, delay) {
-      this.x = x;
-      this.y = y;
-      this.radius = 1;
-      this.maxRadius = 320 + strength * 110;
-      this.opacity = 0.85;
-      this.speed = 8.5 + strength * 3.2;
-      this.delay = delay || 0;
-      this.started = false;
-    }
+  draw(ctx) {
+    if (!this.started) return;
+    ctx.beginPath();
+    ctx.strokeStyle = rgba(this.engine.rgb, this.opacity);
+    ctx.lineWidth = 3.2;
+    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+}
 
-    update() {
-      if (this.delay > 0) {
-        this.delay -= 1;
-        return true;
-      }
-      if (!this.started) this.started = true;
-      this.radius += this.speed;
-      this.opacity *= 0.965;
-      return this.opacity > 0.01 && this.radius < this.maxRadius;
-    }
-
-    draw(ctx) {
-      if (!this.started) return;
-      ctx.beginPath();
-      ctx.strokeStyle = `rgba(0, 0, 0, ${this.opacity})`;
-      ctx.lineWidth = 3.2;
-      ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-      ctx.stroke();
-    }
+class SplashParticle {
+  constructor(engine, x, y, angle, velocity, rise) {
+    this.engine = engine;
+    this.x = rise ? x + (Math.random() - 0.5) * 30 : x;
+    this.y = rise ? y + (Math.random() - 0.5) * 20 : y;
+    this.speedX = rise ? (Math.random() - 0.5) * 1.5 : Math.cos(angle) * velocity;
+    this.speedY = rise ? -(1.8 + Math.random() * 2.2) : Math.sin(angle) * velocity;
+    this.opacity = rise ? 0.6 + Math.random() * 0.35 : Math.random() * 0.75 + 0.32;
+    this.size = rise ? 1.8 + Math.random() * 1.6 : Math.random() * 4.2 + 2.1;
   }
 
-  const textParticleSource = {
-    cache: null,
-    fontSize: 100,
-    getParticles() {
-      if (this.cache) return this.cache;
+  update() {
+    this.x += this.speedX * 0.98;
+    this.y += this.speedY * 0.98;
+    this.speedX *= 0.985;
+    this.speedY *= 0.985;
+    this.opacity *= 0.975;
+    return this.opacity >= 0.04;
+  }
 
-      const sampleCanvas = document.createElement('canvas');
-      const sampleCtx = sampleCanvas.getContext('2d');
-      sampleCanvas.width = this.fontSize * 2;
-      sampleCanvas.height = this.fontSize * 1.5;
-      sampleCtx.font = `bold ${this.fontSize}px "楷体", "KaiTi", serif`;
-      sampleCtx.fillStyle = 'black';
-      sampleCtx.textBaseline = 'middle';
-      sampleCtx.textAlign = 'center';
-      sampleCtx.fillText(CONFIG.particleText, sampleCanvas.width / 2, sampleCanvas.height / 2);
+  draw(ctx) {
+    ctx.globalAlpha = this.opacity;
+    ctx.fillStyle = this.engine.cache.get(ctx, this.size, this.engine.rgb);
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size * 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+}
 
-      const image = sampleCtx.getImageData(0, 0, sampleCanvas.width, sampleCanvas.height);
-      const pixels = image.data;
-      this.cache = [];
-      for (let y = 0; y < sampleCanvas.height; y += 4) {
-        for (let x = 0; x < sampleCanvas.width; x += 4) {
-          const alpha = pixels[(y * sampleCanvas.width + x) * 4 + 3];
-          if (alpha > 128) {
-            this.cache.push({ relativeX: x - sampleCanvas.width / 2, relativeY: y - sampleCanvas.height / 2 });
-          }
+class TextParticleField {
+  static particleCache = null;
+  static sizeGradientCache = new Map();
+  static sizeGradientCacheLimit = 64;
+
+  static getParticles() {
+    if (TextParticleField.particleCache) return TextParticleField.particleCache;
+
+    const fontSize = 100;
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = fontSize * 2;
+    canvas.height = fontSize * 1.5;
+    ctx.font = `bold ${fontSize}px "楷体", "KaiTi", serif`;
+    ctx.fillStyle = 'black';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
+    ctx.fillText(CONFIG.particleText, canvas.width / 2, canvas.height / 2);
+
+    const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const pixels = image.data;
+    const particles = [];
+
+    for (let y = 0; y < canvas.height; y += 4) {
+      for (let x = 0; x < canvas.width; x += 4) {
+        const alpha = pixels[(y * canvas.width + x) * 4 + 3];
+        if (alpha > 128) {
+          particles.push({
+            relativeX: x - canvas.width / 2,
+            relativeY: y - canvas.height / 2,
+          });
         }
       }
-      return this.cache;
-    },
-  };
-
-  const textGradientCache = new Map();
-
-  class TextParticleField {
-    constructor(x, y) {
-      this.x = x;
-      this.y = y;
-      this.particles = [];
-      this.age = 0;
-      this.maxAge = 85;
-      this.createParticles();
     }
 
-    createParticles() {
-      const source = textParticleSource.getParticles();
-      const selectedCount = Math.floor(source.length * CONFIG.textParticleRatio);
-      const selected = new Set();
-      while (selected.size < selectedCount) selected.add(Math.floor(Math.random() * source.length));
+    TextParticleField.particleCache = particles;
+    return particles;
+  }
 
-      this.particles = Array.from(selected).map((index) => {
-        const sourcePoint = source[index];
-        return {
-          x: this.x + sourcePoint.relativeX + (Math.random() - 0.5) * 22,
-          y: this.y + sourcePoint.relativeY + (Math.random() - 0.5) * 22,
-          originX: this.x + sourcePoint.relativeX,
-          originY: this.y + sourcePoint.relativeY,
-          size: Math.random() * 3.2 + 2.1,
-          opacity: Math.random() * 0.22 + 0.82,
-          speedX: (Math.random() - 0.5) * 16,
-          speedY: (Math.random() - 0.5) * 16,
-          rotation: Math.random() * Math.PI * 2,
-          scale: 1,
-        };
-      });
+  constructor(x, y, rgb, engine) {
+    this.x = x;
+    this.y = y;
+    this.rgb = rgb;
+    this.engine = engine;
+    this.particles = [];
+    this.age = 0;
+    this.maxAge = 85;
+    this.createParticles();
+  }
+
+  createParticles() {
+    const source = TextParticleField.getParticles();
+    const selectedCount = Math.floor(source.length * CONFIG.textParticleRatio);
+    const selected = new Set();
+
+    while (selected.size < selectedCount) {
+      selected.add(Math.floor(Math.random() * source.length));
     }
 
-    update() {
-      this.age += 1;
-      const progress = this.age / this.maxAge;
-      const pull = Math.min(1, (progress - 0.28) * 2.1);
-      this.particles.forEach((particle) => {
-        if (progress < 0.28) {
-          particle.x += particle.speedX * (1 - progress * 2.1);
-          particle.y += particle.speedY * (1 - progress * 2.1);
-        } else {
-          particle.x += (particle.originX - particle.x) * 0.19 * pull;
-          particle.y += (particle.originY - particle.y) * 0.19 * pull;
+    this.particles = Array.from(selected).map((index) => {
+      const sourcePoint = source[index];
+      return {
+        x: this.x + sourcePoint.relativeX + (Math.random() - 0.5) * 22,
+        y: this.y + sourcePoint.relativeY + (Math.random() - 0.5) * 22,
+        originX: this.x + sourcePoint.relativeX,
+        originY: this.y + sourcePoint.relativeY,
+        size: Math.random() * 3.2 + 2.1,
+        opacity: Math.min(Math.random() * 0.22 + 0.82, 1),
+        speedX: (Math.random() - 0.5) * 16,
+        speedY: (Math.random() - 0.5) * 16,
+        rotation: Math.random() * Math.PI * 2,
+        scale: 1,
+      };
+    });
+  }
+
+  update() {
+    this.age += 1;
+    const progress = this.age / this.maxAge;
+    const pull = Math.min(1, (progress - 0.28) * 2.1);
+
+    this.particles.forEach((particle) => {
+      if (progress < 0.28) {
+        particle.x += particle.speedX * (1 - progress * 2.1);
+        particle.y += particle.speedY * (1 - progress * 2.1);
+      } else {
+        particle.x += (particle.originX - particle.x) * 0.19 * pull;
+        particle.y += (particle.originY - particle.y) * 0.19 * pull;
+      }
+      particle.scale = 1 + Math.sin(this.age * 0.12 + particle.rotation) * 0.08;
+    });
+  }
+
+  draw(ctx) {
+    const progress = this.age / this.maxAge;
+    const fade = progress > 0.72 ? 1 - (progress - 0.72) / 0.28 : 1;
+    const dpr = this.engine.dpr || 1;
+
+    ctx.save();
+    this.particles.forEach((particle) => {
+      const particleOpacity = particle.opacity * fade;
+      if (particleOpacity < 0.01) return;
+
+      const roundedSize = Math.round(particle.size * particle.scale);
+      const gradientKey = `${this.rgb.r}_${this.rgb.g}_${this.rgb.b}_${roundedSize}`;
+      let gradient = TextParticleField.sizeGradientCache.get(gradientKey);
+      if (!gradient) {
+        if (TextParticleField.sizeGradientCache.size >= TextParticleField.sizeGradientCacheLimit) {
+          const oldestKey = TextParticleField.sizeGradientCache.keys().next().value;
+          TextParticleField.sizeGradientCache.delete(oldestKey);
         }
-        particle.rotation += 0.048;
-        particle.scale = 1 + Math.sin(this.age * 0.12 + particle.rotation) * 0.08;
-      });
-    }
-
-    draw(ctx) {
-      const progress = this.age / this.maxAge;
-      const fade = progress > 0.72 ? 1 - (progress - 0.72) / 0.28 : 1;
-
-      ctx.save();
-      this.particles.forEach((particle) => {
-        const particleOpacity = particle.opacity * fade;
-        if (particleOpacity < 0.01) return;
-
-        const roundedSize = Math.round(particle.size * particle.scale);
-        let gradient = textGradientCache.get(roundedSize);
-        if (!gradient) {
-          if (textGradientCache.size >= 64) {
-            textGradientCache.delete(textGradientCache.keys().next().value);
-          }
-          gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, roundedSize * 2.1);
-          gradient.addColorStop(0, 'rgba(0, 0, 0, 1)');
-          gradient.addColorStop(0.5, 'rgba(0, 0, 0, 0.5)');
-          gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
-          textGradientCache.set(roundedSize, gradient);
-        }
-
-        ctx.setTransform(1, 0, 0, 1, particle.x, particle.y);
-        ctx.rotate(particle.rotation);
-        ctx.globalAlpha = particleOpacity;
-        ctx.fillStyle = gradient;
-        ctx.fillRect(-particle.size * 2.1, -particle.size * 2.1, particle.size * 4.2, particle.size * 4.2);
-      });
-      ctx.restore();
-    }
-
-    isDone() {
-      return this.age >= this.maxAge;
-    }
-  }
-
-  class SplashParticle extends AmbientParticle {
-    constructor(x, y, angle, velocity, rise) {
-      super();
-      this.x = x;
-      this.y = y;
-      this.speedX = rise ? (Math.random() - 0.5) * 1.5 : Math.cos(angle) * velocity;
-      this.speedY = rise ? -(1.8 + Math.random() * 2.2) : Math.sin(angle) * velocity;
-      this.opacity = rise ? 0.6 + Math.random() * 0.35 : Math.random() * 0.75 + 0.32;
-      this.size = rise ? 1.8 + Math.random() * 1.6 : Math.random() * 4.2 + 2.1;
-    }
-
-    update() {
-      this.x += this.speedX * 0.98;
-      this.y += this.speedY * 0.98;
-      if (this.speedY) this.speedY *= 0.985;
-      this.opacity *= 0.975;
-      return this.opacity >= 0.04;
-    }
-  }
-
-  class Splash {
-    constructor(x, y) {
-      this.x = x;
-      this.y = y;
-      this.ripples = [];
-      this.particles = [];
-      this.textField = new TextParticleField(x, y);
-      this.createSplash();
-    }
-
-    createSplash() {
-      for (let i = 0; i < CONFIG.rippleCount; i += 1) {
-        this.ripples.push(new Ripple(
-          this.x + (Math.random() - 0.5) * 12,
-          this.y + (Math.random() - 0.5) * 12,
-          0.85 + Math.random() * 0.45,
-          i * 2.8,
-        ));
+        gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, roundedSize * 2.1);
+        gradient.addColorStop(0, rgba(this.rgb, 1));
+        gradient.addColorStop(0.5, rgba(this.rgb, 0.5));
+        gradient.addColorStop(1, rgba(this.rgb, 0));
+        TextParticleField.sizeGradientCache.set(gradientKey, gradient);
       }
 
-      for (let i = 0; i < CONFIG.splashParticles; i += 1) {
-        const angle = Math.random() * Math.PI * 2;
-        const velocity = 3.2 + Math.random() * 5.2;
-        this.particles.push(new SplashParticle(this.x, this.y, angle, velocity, false));
-      }
-
-      for (let i = 0; i < CONFIG.riseParticles; i += 1) {
-        this.particles.push(new SplashParticle(this.x, this.y, 0, 0, true));
-      }
-    }
-
-    update() {
-      for (let i = this.ripples.length - 1; i >= 0; i -= 1) {
-        if (!this.ripples[i].update()) this.ripples.splice(i, 1);
-      }
-      for (let i = this.particles.length - 1; i >= 0; i -= 1) {
-        if (!this.particles[i].update()) this.particles.splice(i, 1);
-      }
-      if (this.textField) this.textField.update();
-
-      return this.ripples.length > 0 ||
-        this.particles.length > 0 ||
-        (this.textField && !this.textField.isDone());
-    }
-
-    draw(ctx) {
-      this.ripples.forEach((ripple) => ripple.draw(ctx));
-      this.particles.forEach((particle) => particle.draw(ctx));
-      if (this.textField) this.textField.draw(ctx);
-    }
-  }
-
-  class Mountain {
-    constructor() {
-      this.reset();
-    }
-
-    reset() {
-      this.x = Math.random() * inkCanvas.width;
-      this.y = inkCanvas.height + 220;
-      this.width = Math.random() * 420 + 310;
-      this.height = Math.random() * 310 + 210;
-      this.opacity = Math.random() * 0.32 + 0.14;
-      this.speed = Math.random() * 0.28 + 0.09;
-      this.points = this.generatePoints();
-      return this;
-    }
-
-    generatePoints() {
-      const points = [];
-      const segments = 11;
-      for (let i = 0; i <= segments; i += 1) {
-        const x = (i / segments) * this.width - this.width / 2;
-        const peak = Math.sin((i / segments) * Math.PI) * this.height;
-        points.push({ x, y: -peak * (0.78 + Math.random() * 0.42) });
-      }
-      return points;
-    }
-
-    update() {
-      this.y -= this.speed;
-      if (this.y + this.height < 0) this.reset();
-    }
-
-    draw(ctx) {
-      ctx.save();
-      ctx.translate(this.x, this.y);
-      ctx.beginPath();
-      ctx.moveTo(this.points[0].x, this.points[0].y);
-      for (let i = 1; i < this.points.length; i += 1) {
-        const previous = this.points[i - 1];
-        const current = this.points[i];
-        ctx.quadraticCurveTo((previous.x + current.x) / 2, previous.y, current.x, current.y);
-      }
-      ctx.lineTo(this.width / 2, 0);
-      ctx.lineTo(-this.width / 2, 0);
-      ctx.closePath();
-
-      const gradient = ctx.createLinearGradient(0, -this.height, 0, 0);
-      gradient.addColorStop(0, `rgba(0, 0, 0, ${this.opacity})`);
-      gradient.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.setTransform(dpr, 0, 0, dpr, particle.x * dpr, particle.y * dpr);
+      ctx.globalAlpha = particleOpacity;
       ctx.fillStyle = gradient;
-      ctx.fill();
-      ctx.restore();
+      ctx.fillRect(
+        -particle.size * 2.1,
+        -particle.size * 2.1,
+        particle.size * 4.2,
+        particle.size * 4.2,
+      );
+    });
+    ctx.restore();
+  }
+
+  isDone() {
+    return this.age >= this.maxAge;
+  }
+}
+
+class Splash {
+  constructor(engine, x, y) {
+    this.engine = engine;
+    this.x = x;
+    this.y = y;
+    this.ripples = [];
+    this.particles = [];
+    this.textField = new TextParticleField(x, y, engine.rgb, engine);
+    this.createSplash();
+  }
+
+  createSplash() {
+    for (let i = 0; i < CONFIG.rippleCount; i += 1) {
+      const strength = 0.85 + Math.random() * 0.45;
+      this.ripples.push(new Ripple(
+        this.engine,
+        this.x + (Math.random() - 0.5) * 12,
+        this.y + (Math.random() - 0.5) * 12,
+        strength,
+        i * 2.8,
+      ));
+    }
+
+    for (let i = 0; i < CONFIG.splashParticles; i += 1) {
+      const angle = Math.random() * Math.PI * 2;
+      const velocity = 3.2 + Math.random() * 5.2;
+      this.particles.push(new SplashParticle(this.engine, this.x, this.y, angle, velocity, false));
+    }
+
+    for (let i = 0; i < CONFIG.riseParticles; i += 1) {
+      this.particles.push(new SplashParticle(this.engine, this.x, this.y, 0, 0, true));
     }
   }
 
-  class GlowLayer {
-    constructor() {
-      this.reset();
+  update() {
+    for (let i = this.ripples.length - 1; i >= 0; i -= 1) {
+      if (!this.ripples[i].update()) {
+        this.ripples[i] = this.ripples[this.ripples.length - 1];
+        this.ripples.pop();
+      }
     }
 
-    reset() {
-      this.x = Math.random() * inkCanvas.width;
-      this.y = Math.random() * inkCanvas.height;
-      this.size = Math.random() * 420 + 310;
-      this.opacity = Math.random() * 0.16 + 0.09;
-      this.angle = Math.random() * Math.PI * 2;
-      this.speed = Math.random() * 0.18 + 0.08;
-      this.pulsePhase = Math.random() * Math.PI * 2;
-      return this;
+    for (let i = this.particles.length - 1; i >= 0; i -= 1) {
+      if (!this.particles[i].update()) {
+        this.particles[i] = this.particles[this.particles.length - 1];
+        this.particles.pop();
+      }
     }
 
-    update() {
-      this.x += Math.cos(this.angle) * this.speed;
-      this.y += Math.sin(this.angle) * this.speed;
-      if (this.x < -this.size) this.x = inkCanvas.width + this.size;
-      if (this.x > inkCanvas.width + this.size) this.x = -this.size;
-      if (this.y < -this.size) this.y = inkCanvas.height + this.size;
-      if (this.y > inkCanvas.height + this.size) this.y = -this.size;
-      this.pulsePhase += 0.008;
-    }
+    if (this.textField) this.textField.update();
 
-    draw(ctx) {
-      const pulse = Math.sin(this.pulsePhase) * 0.25 + 0.75;
-      const gradient = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.size);
-      gradient.addColorStop(0, `rgba(255, 255, 255, ${this.opacity * pulse})`);
-      gradient.addColorStop(0.5, `rgba(255, 255, 255, ${this.opacity * pulse * 0.5})`);
-      gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
-      ctx.fillStyle = gradient;
-      ctx.beginPath();
-      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    return this.ripples.length > 0 ||
+      this.particles.length > 0 ||
+      (this.textField && !this.textField.isDone());
   }
 
-  function particleCount() {
-    const { width, height } = window;
+  draw(ctx) {
+    this.ripples.forEach((ripple) => ripple.draw(ctx));
+    this.particles.forEach((particle) => particle.draw(ctx));
+    if (this.textField) this.textField.draw(ctx);
+  }
+}
+
+class Mountain {
+  constructor(engine) {
+    this.engine = engine;
+    this.reset();
+  }
+
+  reset() {
+    const { width, height } = this.engine;
+    this.x = Math.random() * width;
+    this.y = height + 220;
+    this.width = Math.random() * 420 + 310;
+    this.height = Math.random() * 310 + 210;
+    this.opacity = Math.random() * 0.32 + 0.14;
+    this.speed = Math.random() * 0.28 + 0.09;
+    this.points = this.generatePoints();
+  }
+
+  generatePoints() {
+    const points = [];
+    const segments = 11;
+    for (let i = 0; i <= segments; i += 1) {
+      const x = (i / segments) * this.width - this.width / 2;
+      const peak = Math.sin((i / segments) * Math.PI) * this.height;
+      points.push({ x, y: -peak * (0.78 + Math.random() * 0.42) });
+    }
+    return points;
+  }
+
+  update() {
+    this.y -= this.speed;
+    if (this.y + this.height < 0) this.reset();
+  }
+
+  draw(ctx) {
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.beginPath();
+    ctx.moveTo(this.points[0].x, this.points[0].y);
+
+    for (let i = 1; i < this.points.length; i += 1) {
+      const previous = this.points[i - 1];
+      const current = this.points[i];
+      ctx.quadraticCurveTo((previous.x + current.x) / 2, previous.y, current.x, current.y);
+    }
+
+    ctx.lineTo(this.width / 2, 0);
+    ctx.lineTo(-this.width / 2, 0);
+    ctx.closePath();
+
+    const gradient = ctx.createLinearGradient(0, -this.height, 0, 0);
+    gradient.addColorStop(0, rgba(this.engine.rgb, this.opacity));
+    gradient.addColorStop(1, rgba(this.engine.rgb, 0));
+    ctx.fillStyle = gradient;
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+class GlowLayer {
+  constructor(engine) {
+    this.engine = engine;
+    this.reset();
+  }
+
+  reset() {
+    const { width, height } = this.engine;
+    this.x = Math.random() * width;
+    this.y = Math.random() * height;
+    this.size = Math.random() * 420 + 310;
+    this.opacity = Math.random() * 0.16 + 0.09;
+    this.angle = Math.random() * Math.PI * 2;
+    this.speed = Math.random() * 0.18 + 0.08;
+    this.pulsePhase = Math.random() * Math.PI * 2;
+  }
+
+  update() {
+    this.x += Math.cos(this.angle) * this.speed;
+    this.y += Math.sin(this.angle) * this.speed;
+
+    if (this.x < -this.size) this.x = this.engine.width + this.size;
+    if (this.x > this.engine.width + this.size) this.x = -this.size;
+    if (this.y < -this.size) this.y = this.engine.height + this.size;
+    if (this.y > this.engine.height + this.size) this.y = -this.size;
+
+    this.pulsePhase += 0.008;
+  }
+
+  draw(ctx) {
+    const pulse = Math.sin(this.pulsePhase) * 0.25 + 0.75;
+    const paper = this.engine.paperRgb;
+    const paperKey = `${paper.r}_${paper.g}_${paper.b}`;
+    if (!this.gradient || this.paperKey !== paperKey || this.gradientSize !== this.size) {
+      this.gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, this.size);
+      this.gradient.addColorStop(0, rgba(paper, 1));
+      this.gradient.addColorStop(0.5, rgba(paper, 0.5));
+      this.gradient.addColorStop(1, rgba(paper, 0));
+      this.paperKey = paperKey;
+      this.gradientSize = this.size;
+    }
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.globalAlpha = this.opacity * pulse;
+    ctx.fillStyle = this.gradient;
+    ctx.beginPath();
+    ctx.arc(0, 0, this.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+class SceneEngine {
+  constructor(inkCanvas, backgroundCanvas) {
+    this.ink = inkCanvas;
+    this.background = backgroundCanvas;
+    this.inkCtx = this.ink.getContext('2d', { alpha: true });
+    this.bgCtx = this.background.getContext('2d', { alpha: false });
+    this.cache = new GradientCache();
+    this.themeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    this.reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.reducedMotion = this.reducedMotionQuery.matches;
+    this.readTheme();
+
+    this.trails = [];
+    this.splashes = [];
+    this.mountains = [];
+    this.glowLayers = [];
+    this.particles = [];
+
+    this.pointer = {
+      x: 0,
+      y: 0,
+      lastX: 0,
+      lastY: 0,
+      lastTime: 0,
+      lastTouchAt: 0,
+      pressure: 0,
+    };
+
+    this.rafId = null;
+    this.resizeTimer = 0;
+
+    this.onResize = this.onResize.bind(this);
+    this.onMouseMove = this.onMouseMove.bind(this);
+    this.onTouchMove = this.onTouchMove.bind(this);
+    this.onMouseDown = this.onMouseDown.bind(this);
+    this.onTouchStart = this.onTouchStart.bind(this);
+    this.onTouchEnd = this.onTouchEnd.bind(this);
+    this.onThemeChange = () => this.readTheme();
+    this.onReducedMotionChange = () => {
+      this.reducedMotion = this.reducedMotionQuery.matches;
+      if (this.reducedMotion) {
+        this.stop();
+        this.renderStatic();
+      } else {
+        this.start();
+      }
+    };
+
+    this.resize();
+    window.addEventListener('resize', this.onResize);
+    subscribeMediaQuery(this.themeQuery, this.onThemeChange);
+    subscribeMediaQuery(this.reducedMotionQuery, this.onReducedMotionChange);
+    this.initScene();
+    this.bindEvents();
+  }
+
+  readTheme() {
+    const styles = getComputedStyle(document.body);
+    this.rgb = parseRgb(styles.getPropertyValue('--ink'));
+    this.paperRgb = parseRgb(styles.getPropertyValue('--paper'));
+    if (this.reducedMotion && this.particles.length > 0) this.renderStatic();
+  }
+
+  onResize() {
+    window.clearTimeout(this.resizeTimer);
+    this.resizeTimer = window.setTimeout(() => this.resize(), 80);
+  }
+
+  resize() {
+    this.width = window.innerWidth;
+    this.height = window.innerHeight;
+    const maxDpr = this.width < 768 ? 1.5 : 2;
+    this.dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+    this.ink.width = Math.round(this.width * this.dpr);
+    this.ink.height = Math.round(this.height * this.dpr);
+    this.background.width = Math.round(this.width * this.dpr);
+    this.background.height = Math.round(this.height * this.dpr);
+    this.inkCtx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.bgCtx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.syncParticleCount();
+    this.mountains.forEach((mountain) => mountain.reset());
+    this.glowLayers.forEach((layer) => layer.reset());
+    if (this.reducedMotion) this.renderStatic();
+  }
+
+  syncParticleCount() {
+    const target = this.particleCount();
+    while (this.particles.length < target) {
+      this.particles.push(new AmbientParticle(this));
+    }
+    if (this.particles.length > target) this.particles.length = target;
+  }
+
+  particleCount() {
+    const { width, height } = this;
     const area = width * height;
     const counts = CONFIG.particleCounts;
     if (width < 480 || area < 400000) return counts.small;
@@ -564,268 +691,217 @@ function showToast(message) {
     return counts.desktop;
   }
 
-  const particles = Array.from({ length: particleCount() }, () => new AmbientParticle());
-  const mountains = Array.from({ length: 5 }, () => new Mountain());
-  const glowLayers = Array.from({ length: 7 }, () => new GlowLayer());
-  const trails = [];
-  const splashes = [];
-  const pointer = { x: 0, y: 0, lastX: 0, lastY: 0, lastTime: 0, pressure: 0 };
+  initScene() {
+    this.mountains = Array.from({ length: 5 }, () => new Mountain(this));
+    this.glowLayers = Array.from({ length: 7 }, () => new GlowLayer(this));
+  }
 
-  function updatePointer(x, y) {
-    const deltaX = x - pointer.lastX;
-    const deltaY = y - pointer.lastY;
-    pointer.pressure = Math.min(Math.sqrt(deltaX * deltaX + deltaY * deltaY) * 0.1, 1.1);
+  bindEvents() {
+    this.ink.addEventListener('mousemove', this.onMouseMove);
+    this.ink.addEventListener('touchmove', this.onTouchMove, { passive: false });
+    this.ink.addEventListener('mousedown', this.onMouseDown);
+    this.ink.addEventListener('touchstart', this.onTouchStart, { passive: false });
+    this.ink.addEventListener('touchend', this.onTouchEnd);
+    this.ink.addEventListener('touchcancel', this.onTouchEnd);
+  }
+
+  updatePointer(x, y) {
+    const deltaX = x - this.pointer.lastX;
+    const deltaY = y - this.pointer.lastY;
+    this.pointer.pressure = Math.min(Math.sqrt(deltaX * deltaX + deltaY * deltaY) * 0.1, 1.1);
     const angle = Math.atan2(deltaY, deltaX);
     const now = Date.now();
 
-    if (now - pointer.lastTime > 26 && pointer.pressure > 0.08) {
-      trails.push(new MouseTrail(x, y, angle, pointer.pressure));
-      pointer.lastTime = now;
+    if (now - this.pointer.lastTime > 26 && this.pointer.pressure > 0.08) {
+      this.trails.push(new MouseTrail(this, x, y, angle, this.pointer.pressure));
+      if (this.trails.length > CONFIG.trailMax) this.trails.shift();
+      this.pointer.lastTime = now;
     }
 
-    pointer.x = x;
-    pointer.y = y;
-    pointer.lastX = x;
-    pointer.lastY = y;
+    this.pointer.x = x;
+    this.pointer.y = y;
+    this.pointer.lastX = x;
+    this.pointer.lastY = y;
   }
 
-  inkCanvas.addEventListener('mousemove', (event) => {
-    const rect = inkCanvas.getBoundingClientRect();
-    updatePointer(event.clientX - rect.left, event.clientY - rect.top);
-  });
-
-  inkCanvas.addEventListener('touchmove', (event) => {
-    event.preventDefault();
-    const rect = inkCanvas.getBoundingClientRect();
-    const touch = event.touches[0];
-    updatePointer(touch.clientX - rect.left, touch.clientY - rect.top);
-  }, { passive: false });
-
-  function addSplash(x, y) {
-    while (splashes.length >= CONFIG.maxSplashes) splashes.shift();
-    splashes.push(new Splash(x, y));
+  onMouseMove(event) {
+    if (Date.now() - this.pointer.lastTouchAt < 500) return;
+    const rect = this.ink.getBoundingClientRect();
+    this.updatePointer(event.clientX - rect.left, event.clientY - rect.top);
   }
 
-  inkCanvas.addEventListener('mousedown', (event) => {
-    const rect = inkCanvas.getBoundingClientRect();
-    addSplash(event.clientX - rect.left, event.clientY - rect.top);
-  });
-
-  inkCanvas.addEventListener('touchstart', (event) => {
+  onTouchMove(event) {
+    if (event.target.closest('a, button')) return;
     event.preventDefault();
-    const rect = inkCanvas.getBoundingClientRect();
+    this.pointer.lastTouchAt = Date.now();
+    const rect = this.ink.getBoundingClientRect();
     const touch = event.touches[0];
-    addSplash(touch.clientX - rect.left, touch.clientY - rect.top);
-  }, { passive: false });
+    this.updatePointer(touch.clientX - rect.left, touch.clientY - rect.top);
+  }
 
-  let rafId = null;
-  function loop(time) {
+  addSplash(x, y) {
+    while (this.splashes.length >= CONFIG.maxSplashes) this.splashes.shift();
+    this.splashes.push(new Splash(this, x, y));
+  }
+
+  onMouseDown(event) {
+    const rect = this.ink.getBoundingClientRect();
+    this.addSplash(event.clientX - rect.left, event.clientY - rect.top);
+  }
+
+  onTouchStart(event) {
+    if (event.target.closest('a, button')) return;
+    event.preventDefault();
+    this.pointer.lastTouchAt = Date.now();
+    const rect = this.ink.getBoundingClientRect();
+    const touch = event.touches[0];
+    this.addSplash(touch.clientX - rect.left, touch.clientY - rect.top);
+  }
+
+  onTouchEnd() {
+    this.pointer.pressure = 0;
+    this.pointer.lastTime = 0;
+  }
+
+  loop(time) {
     try {
-      glowLayers.forEach((glow) => {
-        if (!reducedMotion) glow.update();
-        glow.draw(bgCtx);
+      this.bgCtx.fillStyle = rgba(this.paperRgb, 1);
+      this.bgCtx.fillRect(0, 0, this.width, this.height);
+
+      this.glowLayers.forEach((glow) => {
+        if (!this.reducedMotion) glow.update();
+        glow.draw(this.bgCtx);
       });
 
-      mountains.forEach((mountain) => {
-        if (!reducedMotion) mountain.update();
-        mountain.draw(bgCtx);
+      this.mountains.forEach((mountain) => {
+        if (!this.reducedMotion) mountain.update();
+        mountain.draw(this.bgCtx);
       });
 
-      inkCtx.fillStyle = 'rgba(248, 249, 250, 0.032)';
-      inkCtx.fillRect(0, 0, inkCanvas.width, inkCanvas.height);
+      this.inkCtx.fillStyle = rgba(this.paperRgb, 0.032);
+      this.inkCtx.fillRect(0, 0, this.width, this.height);
 
-      particles.forEach((particle) => {
-        if (!reducedMotion) particle.update(time);
-        particle.draw(inkCtx);
+      this.particles.forEach((particle) => {
+        if (!this.reducedMotion) particle.update(time);
+        particle.draw(this.inkCtx);
       });
 
-      for (let i = trails.length - 1; i >= 0; i -= 1) {
-        if (!trails[i].update()) trails.splice(i, 1);
-        else trails[i].draw(inkCtx);
+      for (let i = this.trails.length - 1; i >= 0; i -= 1) {
+        const trail = this.trails[i];
+        if (!trail.update()) {
+          this.trails[i] = this.trails[this.trails.length - 1];
+          this.trails.pop();
+        } else {
+          trail.draw(this.inkCtx);
+        }
       }
 
-      for (let i = splashes.length - 1; i >= 0; i -= 1) {
-        if (!splashes[i].update()) splashes.splice(i, 1);
-        else splashes[i].draw(inkCtx);
+      for (let i = this.splashes.length - 1; i >= 0; i -= 1) {
+        const splash = this.splashes[i];
+        if (!splash.update()) {
+          this.splashes[i] = this.splashes[this.splashes.length - 1];
+          this.splashes.pop();
+        } else {
+          splash.draw(this.inkCtx);
+        }
       }
     } catch (error) {
       console.error('Scene render error:', error);
     }
 
-    rafId = window.requestAnimationFrame((nextTime) => loop(nextTime));
+    this.rafId = window.requestAnimationFrame((nextTime) => this.loop(nextTime));
   }
 
-  function start() {
-    if (!rafId) rafId = window.requestAnimationFrame((time) => loop(time));
+  paintBackground() {
+    this.bgCtx.fillStyle = rgba(this.paperRgb, 1);
+    this.bgCtx.fillRect(0, 0, this.width, this.height);
+    this.glowLayers.forEach((glow) => glow.draw(this.bgCtx));
+    this.mountains.forEach((mountain) => mountain.draw(this.bgCtx));
   }
 
-  function stop() {
-    window.cancelAnimationFrame(rafId);
-    rafId = null;
+  renderStatic() {
+    this.paintBackground();
+    this.particles.forEach((particle) => particle.draw(this.inkCtx));
   }
 
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stop();
-    else if (!reducedMotion) start();
-  });
-
-  if (reducedMotion) {
-    glowLayers.forEach((glow) => glow.draw(bgCtx));
-    mountains.forEach((mountain) => mountain.draw(bgCtx));
-    particles.forEach((particle) => particle.draw(inkCtx));
-  } else {
-    start();
+  start() {
+    if (!this.rafId) this.rafId = window.requestAnimationFrame((time) => this.loop(time));
   }
 
-  initEmailModal();
-  initVisitCounter();
-})();
+  stop() {
+    window.cancelAnimationFrame(this.rafId);
+    this.rafId = null;
+  }
+}
+
+function syncVisitCounter() {
+  const counter = byId('vercount_value_site_pv');
+  if (!counter) return;
+  const container = counter.closest('#visit-counter');
+  const value = counter.textContent.trim() || '0';
+  if (container && value !== '0') container.classList.remove('is-unavailable');
+  counter.dataset.text = value;
+  counter.style.animation = 'none';
+  void counter.offsetWidth;
+  counter.style.animation = '';
+}
 
 function initVisitCounter() {
   const counter = byId('vercount_value_site_pv');
   if (!counter) return;
+  const container = counter.closest('#visit-counter');
+  const countScript = document.querySelector('script[src*="vercount.one"]');
 
-  function syncCounter() {
-    const value = counter.textContent.trim() || '0';
-    counter.dataset.text = value;
-    counter.style.animation = 'none';
-    void counter.offsetWidth;
-    counter.style.animation = '';
-  }
-
-  new MutationObserver(syncCounter).observe(counter.closest('#visit-counter'), {
-    characterData: true,
-    childList: true,
-    subtree: true,
-  });
-  window.setTimeout(syncCounter, 800);
-  window.setTimeout(syncCounter, 2000);
-}
-
-function isValidEmail(email) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
-
-async function copyEmail() {
-  if (!isValidEmail(EMAIL)) {
-    showToast('邮箱格式不正确');
-    return;
-  }
-
-  if (navigator.vibrate) navigator.vibrate(45);
-  const copyButton = byId('copyBtn');
-  const originalButtonText = copyButton ? copyButton.innerHTML : '';
-
-  const onCopied = () => {
-    if (copyButton) {
-      copyButton.style.transition = 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)';
-      copyButton.style.background = '#111';
-      copyButton.style.color = '#fff';
-      copyButton.style.borderColor = '#111';
-      copyButton.style.transform = 'scale(0.985)';
-      copyButton.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right:8px;vertical-align:middle" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg><span>已复制到剪贴板</span>';
-      copyButton.disabled = true;
-      window.setTimeout(() => {
-        if (copyButton) copyButton.style.opacity = '0.88';
-      }, 650);
-    }
-
-    window.setTimeout(() => {
-      closeEmailModal();
-      if (copyButton) {
-        copyButton.innerHTML = originalButtonText;
-        copyButton.style.background = '';
-        copyButton.style.color = '';
-        copyButton.style.borderColor = '';
-        copyButton.style.transform = '';
-        copyButton.style.opacity = '';
-        copyButton.disabled = false;
-      }
-    }, 1400);
+  const markUnavailable = () => {
+    if (container) container.classList.add('is-unavailable');
   };
 
-  const legacyCopy = () => {
-    const field = document.createElement('input');
-    field.value = EMAIL;
-    field.style.position = 'fixed';
-    field.style.left = '-9999px';
-    field.style.opacity = '0';
-    document.body.appendChild(field);
-    field.select();
-    const copied = document.execCommand('copy');
-    document.body.removeChild(field);
-    if (copied) onCopied();
-    else showToast('自动复制失败，请长按邮箱地址手动复制');
-  };
-
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(EMAIL).then(onCopied).catch(legacyCopy);
+  if (countScript) {
+    countScript.addEventListener('error', markUnavailable);
+    countScript.addEventListener('abort', markUnavailable);
   } else {
-    legacyCopy();
+    markUnavailable();
   }
+
+  if (container) {
+    new MutationObserver(syncVisitCounter).observe(container, {
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
+  }
+  window.setTimeout(syncVisitCounter, 800);
+  window.setTimeout(syncVisitCounter, 2000);
+  window.setTimeout(() => {
+    if (counter.textContent.trim() === '0') markUnavailable();
+  }, 6000);
 }
 
-let lastFocusedElement = null;
+function initScene() {
+  const inkCanvas = byId('ink-canvas');
+  const backgroundCanvas = byId('bg-canvas');
+  if (!inkCanvas || !backgroundCanvas) return null;
 
-function openEmailModal() {
-  const modal = byId('emailModal');
-  if (!modal) return;
-  lastFocusedElement = document.activeElement;
-  modal.setAttribute('aria-hidden', 'false');
-  modal.classList.add('show');
-  byId('copyBtn')?.focus();
-}
+  const inkCtx = inkCanvas.getContext('2d', { alpha: true });
+  const bgCtx = backgroundCanvas.getContext('2d', { alpha: true });
+  const fallback = byId('canvasFallback');
+  if (!inkCtx || !bgCtx) {
+    if (fallback) fallback.hidden = false;
+    return null;
+  }
 
-function closeEmailModal() {
-  const modal = byId('emailModal');
-  if (!modal) return;
-  modal.classList.remove('show');
-  modal.setAttribute('aria-hidden', 'true');
-  if (lastFocusedElement && lastFocusedElement.focus) lastFocusedElement.focus();
-}
-
-function initEmailModal() {
-  const link = byId('contactLink');
-  const modal = byId('emailModal');
-  const emailField = byId('emailText');
-  const copyButton = byId('copyBtn');
-
-  link?.addEventListener('click', (event) => {
-    event.preventDefault();
-    const splash = document.createElement('div');
-    splash.className = 'ink-splash';
-    const rect = event.target.getBoundingClientRect();
-    splash.style.left = `${event.clientX - rect.left}px`;
-    splash.style.top = `${event.clientY - rect.top}px`;
-    event.target.appendChild(splash);
-    splash.addEventListener('animationend', () => splash.remove());
-    window.setTimeout(openEmailModal, 280);
-  });
-
-  emailField?.addEventListener('click', copyEmail);
-  emailField?.addEventListener('keydown', (event) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      copyEmail();
+  const engine = new SceneEngine(inkCanvas, backgroundCanvas);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      engine.stop();
+    } else if (!engine.reducedMotion) {
+      engine.start();
     }
   });
-  copyButton?.addEventListener('click', copyEmail);
 
-  modal?.addEventListener('click', (event) => {
-    if (event.target.id === 'emailModal') closeEmailModal();
-  });
-
-  document.addEventListener('keydown', (event) => {
-    if (!modal?.classList.contains('show')) return;
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      closeEmailModal();
-    }
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      copyEmail();
-    }
-  });
+  if (engine.reducedMotion) engine.renderStatic();
+  else engine.start();
+  return engine;
 }
 
 function initServiceWorker() {
@@ -839,4 +915,62 @@ function initServiceWorker() {
   });
 }
 
+function preventCopy(event) {
+  event.preventDefault();
+}
+
+async function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Continue with the legacy textarea fallback below.
+    }
+  }
+
+  document.removeEventListener('copy', preventCopy);
+  const field = document.createElement('textarea');
+  field.value = text;
+  field.setAttribute('readonly', '');
+  field.style.position = 'fixed';
+  field.style.opacity = '0';
+  document.body.appendChild(field);
+  field.select();
+
+  let copied = false;
+  try {
+    copied = document.execCommand('copy');
+  } finally {
+    document.body.removeChild(field);
+    document.addEventListener('copy', preventCopy);
+  }
+  return copied;
+}
+
+function initEmailLink() {
+  const link = byId('contactLink');
+  if (!link) return;
+
+  link.addEventListener('click', async (event) => {
+    event.preventDefault();
+    const copied = await copyText(EMAIL);
+    showToast(copied ? '邮箱已复制' : '复制失败，请手动复制');
+    window.location.href = link.href;
+  });
+}
+
+function initCopyGuard() {
+  document.addEventListener('selectstart', (event) => event.preventDefault());
+  document.addEventListener('copy', preventCopy);
+}
+
+document.querySelectorAll('.ink-text').forEach((element) => {
+  element.style.animationDelay = `${Math.random() * 0.5}s`;
+});
+
+initVisitCounter();
+initScene();
 initServiceWorker();
+initEmailLink();
+initCopyGuard();
