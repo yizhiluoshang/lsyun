@@ -514,7 +514,7 @@ class Mountain {
     for (let i = 1; i < this.points.length; i += 1) {
       const previous = this.points[i - 1];
       const current = this.points[i];
-      ctx.quadraticCurveTo(previous.x, previous.y, current.x, current.y);
+      ctx.quadraticCurveTo((previous.x + current.x) / 2, previous.y, current.x, current.y);
     }
 
     ctx.lineTo(this.width / 2, 0);
