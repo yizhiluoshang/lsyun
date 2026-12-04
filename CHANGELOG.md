@@ -58,3 +58,4 @@
 ### Added
 - 水墨粒子个人主页、明暗主题、移动端适配与触控交互。
 - PWA 清单、离线 Service Worker、404 兜底页与 SEO 结构化数据。
+- GitHub Pages 与 EdgeOne 静态托管部署配置。
