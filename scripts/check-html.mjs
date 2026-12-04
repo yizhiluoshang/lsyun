@@ -50,6 +50,11 @@ for (const canvas of [...index.matchAll(/<canvas[^>]*>/g)].map((match) => match[
 
 const notFound = html['404.html'];
 if (!/name="robots" content="noindex,follow"/.test(notFound)) failures.push('404.html: 404 页面缺少 noindex 声明');
+if (!/href="#main-content"/.test(notFound)) failures.push('404.html: 缺少跳转到主内容的无障碍链接');
+if (!/<main[^>]*id="main-content"/.test(notFound)) failures.push('404.html: 主内容区域缺少 main-content ID');
+for (const canvas of [...notFound.matchAll(/<canvas[^>]*>/g)].map((match) => match[0])) {
+  if (!canvas.includes('aria-hidden="true"')) failures.push('404.html: 动画画布缺少 aria-hidden');
+}
 
 const interactiveElements = [
   ...index.matchAll(/<a[^>]*>[\s\S]*?<\/a>/g),
