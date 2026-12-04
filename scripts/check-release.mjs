@@ -21,8 +21,8 @@ const versions = new Set(versionMatches.map((match) => match[1]));
 if (versions.size !== 1) failures.push('index.html: CSS 与 JS 资源版本号不一致');
 
 const cacheName = sw.match(/const CACHE_NAME = '([^']+)'/)[1];
-if (!/^lsyun-shell-v35$/.test(cacheName)) failures.push(`sw.js: 缓存名必须为 lsyun-shell-v35，当前为 ${cacheName}`);
-if (!changelog.includes('lsyun-shell-v35')) failures.push('CHANGELOG.md: 未记录 v35 缓存版本升级');
+if (!/^lsyun-shell-v36$/.test(cacheName)) failures.push(`sw.js: 缓存名必须为 lsyun-shell-v36，当前为 ${cacheName}`);
+if (!changelog.includes('lsyun-shell-v36')) failures.push('CHANGELOG.md: 未记录 v36 缓存版本升级');
 
 if (failures.length) {
   console.error('\n发布一致性校验失败：\n' + failures.join('\n'));
