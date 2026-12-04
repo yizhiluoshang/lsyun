@@ -4,12 +4,21 @@
   "private": true,
   "type": "module",
   "description": "落殇云水墨粒子静态个人主页",
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "lint": "eslint app.js",
     "check": "node --check app.js",
+    "lint": "eslint app.js",
+    "check:html": "node scripts/check-html.mjs",
+    "check:links": "node scripts/check-links.mjs",
+    "check:css": "node scripts/check-css.mjs",
+    "check:release": "node scripts/check-release.mjs",
     "verify:assets": "node scripts/verify-assets.mjs",
     "budget": "node scripts/budget.mjs",
+    "cwv:budget": "node scripts/cwv-budget.mjs",
     "license:check": "node scripts/check-licenses.mjs",
+    "smoke": "node scripts/smoke.mjs",
     "test": "node --test test/static-site.test.mjs"
   },
   "devDependencies": {
