@@ -41,7 +41,7 @@ npm run test           # 静态站点自动化测试
 - `styles.css`：水墨主题、深色模式、移动端适配、焦点可见性与邮箱按钮样式
 - `manifest.webmanifest`：PWA 安装清单；当前标准清单不支持按明暗主题分别声明系统主题色
 - `sw.js`：首页静态资源离线缓存；HTML 优先网络更新，静态资源采用缓存与后台更新结合；离线根路径回首页，其他未命中路径回 404 页，资源失败返回 503 兜底响应
-- `edgeone.json`：EdgeOne 跳转规则、安全响应头、`frame-ancestors` 与缓存策略配置
+- `edgeone.json`：EdgeOne 域名跳转规则与安全响应头配置（嵌入保护、引用策略、权限策略与 HSTS）
 - `mashan-subset.ttf`：页面书法字体子集
 - `og-cover.jpg`：社交分享封面
 - `scripts/verify-assets.mjs`：检查 HTML、manifest 和 Service Worker 引用的本地资源是否存在

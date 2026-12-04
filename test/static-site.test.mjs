@@ -40,9 +40,11 @@ for (const selector of [
   assert.match(index, new RegExp(selector), `缺少 SEO 元信息：${selector}`);
 }
 assert.match(index, /application\/ld\+json/, '缺少结构化数据');
+assert.match(index, /"name": "一只落殇"/, '结构化数据中的作者名称应保持为一只落殇');
 
-// 3. manifest 字段与图标一致
+// 3. manifest 字段、图标与 EdgeOne 响应头一致
 const manifest = JSON.parse(read('manifest.webmanifest'));
+const edgeone = JSON.parse(read('edgeone.json'));
 const requiredManifestKeys = ['id', 'name', 'short_name', 'description', 'start_url', 'display', 'icons'];
 for (const key of requiredManifestKeys) {
   assert.ok(Object.prototype.hasOwnProperty.call(manifest, key), `manifest 缺少字段：${key}`);
@@ -50,6 +52,8 @@ for (const key of requiredManifestKeys) {
 for (const icon of manifest.icons) {
   assert.ok(fs.existsSync(path.join(root, icon.src)), `manifest 图标缺失：${icon.src}`);
 }
+assert.equal(manifest.dir, 'ltr', 'Manifest 缺少文字方向配置');
+assert.equal(manifest.orientation, 'portrait-primary', 'Manifest 缺少屏幕方向配置');
 
 // 4. Service Worker 外壳资源必须存在，缓存名唯一且已升级
 const swSource = read('sw.js');
@@ -60,14 +64,24 @@ for (const file of shell) {
 for (const icon of manifest.icons) {
   assert.ok(shell.includes(icon.src), `SW 外壳未缓存 manifest 图标：${icon.src}`);
 }
+assert.ok(shell.includes('robots.txt'), 'SW 外壳未缓存 robots.txt');
+assert.ok(shell.includes('sitemap.xml'), 'SW 外壳未缓存 sitemap.xml');
 const cacheName = swSource.match(/const CACHE_NAME = '([^']+)'/)[1];
 assert.match(cacheName, /^lsyun-shell-v\d+$/, '缓存名命名不符合版本规范');
+assert.equal(cacheName, 'lsyun-shell-v24', 'SW 缓存版本未随本次改动升级');
 
 // 5. CSP 与第三方计数域名保持一致；meta 不承载浏览器忽略的 frame-ancestors
 const csp = index.match(/Content-Security-Policy" content="([^"]+)"/)[1];
 assert.ok(csp.includes('events.vercount.one'), 'CSP 未包含计数服务域名');
 assert.ok(csp.includes("object-src 'none'"), 'CSP 缺少 object-src 限制');
+assert.ok(csp.includes("frame-src 'none'"), 'CSP 未禁止嵌入框架');
+assert.ok(csp.includes("worker-src 'self'"), 'CSP 未限制 Worker 来源');
 assert.doesNotMatch(csp, /frame-ancestors/, 'meta CSP 不应包含被浏览器忽略的 frame-ancestors');
+
+const edgeoneHeaders = edgeone.headers.flatMap((group) => group.headers || []);
+const hasEdgeoneHeader = (key) => edgeoneHeaders.some((header) => header.key === key);
+assert.ok(hasEdgeoneHeader('Referrer-Policy'), 'EdgeOne 缺少 Referrer-Policy 响应头');
+assert.ok(hasEdgeoneHeader('Permissions-Policy'), 'EdgeOne 缺少 Permissions-Policy 响应头');
 
 // 6. 无障碍基础：画布隐藏、链接具备可访问名称
 assert.match(index, /<canvas[^>]*aria-hidden="true"/, 'canvas 缺少 aria-hidden');
@@ -80,8 +94,12 @@ assert.match(appSource, /navigator\.clipboard\.writeText/, '邮箱复制缺少 C
 assert.match(appSource, /document\.execCommand\('copy'\)/, '邮箱复制缺少旧浏览器降级方案');
 assert.match(appSource, /initEmailCopy\(\)/, '邮箱复制交互未完成初始化');
 assert.match(appSource, /window\.location\.href = link\.href/, '邮箱复制后未保留邮件客户端跳转');
+assert.match(index, /name="twitter:image:alt"/, 'Twitter 分享图片缺少替代文本');
 
 const notFound = html['404.html'];
+const notFoundCsp = notFound.match(/Content-Security-Policy" content="([^"]+)"/)[1];
+assert.ok(notFoundCsp.includes("frame-src 'none'"), '404 CSP 未禁止嵌入框架');
+assert.ok(notFoundCsp.includes("worker-src 'self'"), '404 CSP 未限制 Worker 来源');
 const homeLink = notFound.match(/<a[^>]*class="contact-link"[^>]*>/)[0];
 assert.match(homeLink, /href="\.\//, '404 返回首页链接路径不正确');
 assert.match(homeLink, /aria-label=/, '404 返回首页链接缺少 aria-label');

@@ -16,7 +16,10 @@
 - ESLint 补齐 `clearTimeout`、`Date` 等浏览器全局变量声明。
 - 同步 `sitemap.xml` 的最后修改日期；404 页补齐描述、主题色与 CSP 元信息。
 - 从 `<meta>` CSP 移除浏览器忽略的 `frame-ancestors`；防嵌套保护继续由 EdgeOne HTTP 响应头提供。
-- Service Worker 缓存版本升级至 `lsyun-shell-v23`，旧缓存自动清理。
+- Service Worker 缓存版本升级至 `lsyun-shell-v24`，旧缓存自动清理；外壳缓存纳入 `robots.txt` 与 `sitemap.xml`。
+- CSP 显式禁止嵌入框架并限制 Worker 为同源；EdgeOne 补充引用策略与权限策略响应头。
+- Canvas 2D 上下文与触摸事件目标增加空值保护；Manifest 补充文字方向与屏幕方向配置，Twitter 图片补充替代文本。
+- 新增安全报告说明、npm 依赖自动更新配置与 Pull Request 模板。
 
 ## [1.0.0] - 2026-12-01
 

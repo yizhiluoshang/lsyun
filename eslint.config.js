@@ -16,6 +16,7 @@ export default [
         getComputedStyle: 'readonly',
         matchMedia: 'readonly',
         MutationObserver: 'readonly',
+        Element: 'readonly',
         requestAnimationFrame: 'readonly',
         cancelAnimationFrame: 'readonly',
         setTimeout: 'readonly',
