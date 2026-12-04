@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "落殇云水墨粒子静态个人主页",
+  "description": "一只落殇水墨粒子静态个人主页",
   "engines": {
     "node": ">=22"
   },
