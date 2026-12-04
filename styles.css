@@ -242,15 +242,6 @@ a:focus-visible,
   }
 }
 
-.contact-link:active::before {
-  transform: translate(-50%, -50%) rotate(45deg) scale(1);
-  opacity: 1;
-}
-
-.contact-link:active span {
-  color: var(--paper);
-}
-
 .contact-link:focus::before,
 .contact-link:focus-visible::before {
   transform: translate(-50%, -50%) rotate(45deg) scale(0);
@@ -260,6 +251,19 @@ a:focus-visible,
 .contact-link:focus span,
 .contact-link:focus-visible span {
   color: var(--ink);
+}
+
+.contact-link:active::before,
+.contact-link:active:focus::before,
+.contact-link:active:focus-visible::before {
+  transform: translate(-50%, -50%) rotate(45deg) scale(1);
+  opacity: 1;
+}
+
+.contact-link:active span,
+.contact-link:active:focus span,
+.contact-link:active:focus-visible span {
+  color: var(--paper);
 }
 
 .contact-link span {
