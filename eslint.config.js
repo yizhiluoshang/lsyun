@@ -3,10 +3,10 @@ import js from '@eslint/js';
 export default [
   js.configs.recommended,
   {
-    files: ['app.js'],
+    files: ['app.js', 'js/**/*.js'],
     languageOptions: {
       ecmaVersion: 2023,
-      sourceType: 'script',
+      sourceType: 'module',
       globals: {
         console: 'readonly',
         document: 'readonly',

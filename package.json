@@ -18,10 +18,11 @@
     "cwv:budget": "node scripts/cwv-budget.mjs",
     "license:check": "node scripts/check-licenses.mjs",
     "smoke": "node scripts/smoke.mjs",
-    "test": "node --test test/static-site.test.mjs"
+    "test": "node --test test/static-site.test.mjs test/dom-behavior.test.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",
-    "eslint": "^10.0.0"
+    "eslint": "^10.0.0",
+    "jsdom": "^31.0.1"
   }
 }
