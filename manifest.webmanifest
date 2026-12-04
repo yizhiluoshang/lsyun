@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "落殇云",
-  "short_name": "落殇云",
+  "name": "一只落殇",
+  "short_name": "一只落殇",
   "description": "迷茫的我看向了天空，遇见了人生中的引路灯。",
   "start_url": "./",
   "scope": "./",
@@ -43,7 +43,7 @@
       "sizes": "1200x630",
       "type": "image/webp",
       "form_factor": "wide",
-      "label": "落殇云水墨粒子主页"
+      "label": "一只落殇水墨粒子主页"
     }
   ],
   "icons": [
