@@ -936,42 +936,6 @@ function initEmailCopy() {
   });
 }
 
-function initShareButton() {
-  const shareButton = byId('shareButton');
-  if (!shareButton || !navigator.share) return;
-
-  shareButton.hidden = false;
-  shareButton.addEventListener('click', async () => {
-    try {
-      await navigator.share({
-        title: document.title,
-        url: window.location.href,
-      });
-    } catch {
-      // 用户取消分享或浏览器拒绝分享时，保持页面停留在当前主页。
-    }
-  });
-}
-
-function initInstallPrompt() {
-  const installButton = byId('installButton');
-  if (!installButton) return;
-
-  let deferredPrompt = null;
-  window.addEventListener('beforeinstallprompt', (event) => {
-    event.preventDefault();
-    deferredPrompt = event;
-    installButton.hidden = false;
-  });
-
-  installButton.addEventListener('click', async () => {
-    if (!deferredPrompt) return;
-    await deferredPrompt.prompt();
-    deferredPrompt = null;
-    installButton.hidden = true;
-  });
-}
-
 function openEmailShortcutIfRequested() {
   const email = decodeEmail();
   const action = new URLSearchParams(window.location.search).get('action');
@@ -1002,7 +966,5 @@ initScene();
 initServiceWorker();
 initOfflineStatus();
 initEmailCopy();
-initShareButton();
-initInstallPrompt();
 initCopyGuard(byId('contactLink'));
 openEmailShortcutIfRequested();
