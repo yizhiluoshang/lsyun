@@ -631,6 +631,7 @@ class SceneEngine {
   resize() {
     const viewportWidth = Math.max(0, Math.round(window.innerWidth || 0));
     const viewportHeight = Math.max(0, Math.round(window.innerHeight || 0));
+    if (viewportWidth <= 0 || viewportHeight <= 0) return;
     this.width = viewportWidth;
     this.height = viewportHeight;
     this.dpr = Math.min(Math.max(window.devicePixelRatio || 1, 1), 2);
