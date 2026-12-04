@@ -11,7 +11,7 @@
     "test": "node --test test/static-site.test.mjs"
   },
   "devDependencies": {
-    "@eslint/js": "^9.0.0",
+    "@eslint/js": "^10.0.1",
     "eslint": "^9.0.0"
   }
 }
