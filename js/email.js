@@ -104,12 +104,19 @@ function initCopyGuard(contactLink) {
     return Boolean(contactLink && target.closest && target.closest(contactLink));
   };
 
-  document.addEventListener('selectstart', (event) => {
+  const onSelectStart = (event) => {
     if (!isAllowedTarget(event.target)) event.preventDefault();
-  });
-  document.addEventListener('copy', (event) => {
+  };
+  const onCopy = (event) => {
     if (!isAllowedTarget(event.target)) event.preventDefault();
-  });
+  };
+
+  document.addEventListener('selectstart', onSelectStart);
+  document.addEventListener('copy', onCopy);
+  window.addEventListener('pagehide', () => {
+    document.removeEventListener('selectstart', onSelectStart);
+    document.removeEventListener('copy', onCopy);
+  }, { once: true });
 }
 
 export {
