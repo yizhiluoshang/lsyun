@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Changed
+- Service Worker 缓存版本升级至 `lsyun-shell-v44`；文字粒子源像素为空时安全降级为无粒子；引擎销毁时清理待执行的尺寸重排定时器；颜色解析补齐数值范围兜底；SW 缓存写入失败静默收口，避免未处理的 Promise 拒绝。
 - Service Worker 缓存版本升级至 `lsyun-shell-v43`；缺少联系邮箱入口的页面不再挂载复制守卫监听，避免误拦截文本选择与复制。
 - Service Worker 缓存版本升级至 `lsyun-shell-v42`；减弱动画偏好监听与访问计数脚本的错误/中止监听在页面卸载时解绑，避免残留引用。
 - Service Worker 缓存版本升级至 `lsyun-shell-v41`；语法检查覆盖全部前端模块；邮箱复制守卫的文档级监听在页面卸载时解绑；画布在零视口尺寸下跳过尺寸同步，避免退化几何。
