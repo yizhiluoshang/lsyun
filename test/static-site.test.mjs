@@ -104,7 +104,7 @@ assert.match(swSource, /MAX_CACHE_ENTRIES/, 'SW 缓存缺少条目上限');
 assert.match(swSource, /trimCache/, 'SW 缓存缺少超额条目淘汰逻辑');
 const cacheName = swSource.match(/const CACHE_NAME = '([^']+)'/)[1];
 assert.match(cacheName, /^lsyun-shell-v\d+$/, '缓存名命名不符合版本规范');
-assert.equal(cacheName, 'lsyun-shell-v49', 'SW 缓存版本未随本次改动升级');
+assert.equal(cacheName, 'lsyun-shell-v50', 'SW 缓存版本未随本次改动升级');
 
 // 5. CSP 与第三方计数域名保持一致；meta 不承载浏览器忽略的 frame-ancestors
 const csp = index.match(/Content-Security-Policy" content="([^"]+)"/)[1];
@@ -146,6 +146,7 @@ assert.match(engineSource, /maxEntries/, '渐变缓存缺少容量上限');
 assert.match(engineSource, /lastPointerSource/, '鼠标与触摸重复触发时未做事件去重');
 assert.match(engineSource, /onUiActivate/, '联系邮箱按钮缺少单击特效触发方法');
 assert.match(engineSource, /document\.addEventListener\('click', this\.onUiActivate\)/, '联系邮箱按钮单击未绑定文档级特效监听');
+assert.match(engineSource, /onUiActivate[\s\S]*this\.addSplash\(x, y\);/, '联系邮箱按钮点击未绕过指针事件冷却去重');
 const cssSource = read('styles.css');
 assert.match(cssSource, /env\(safe-area-inset-bottom\)/, '移动端底部安全区样式未纳入样式表');
 assert.match(index, /id="offline-status"/, '页面缺少离线状态提示元素');
@@ -186,6 +187,6 @@ assert.match(notFound, /id="offline-status"/, '404 页面缺少离线状态提�
 assert.match(notFound, /id="email-feedback"[^>]*aria-live="polite"/, '404 页面缺少邮箱反馈无障碍区域');
 assert.match(notFound, /og-cover-dark\.webp/, '404 页面缺少深色 WebP 分享封面');
 assert.match(notFound, /og:image:type" content="image\/webp"/, '404 深色 WebP 封面缺少图片类型标注');
-assert.match(notFound, /app\.js\?v=20261204-27/, '404 页面未加载首页动画脚本');
+assert.match(notFound, /app\.js\?v=20261204-28/, '404 页面未加载首页动画脚本');
 
 console.log('test: 全部静态站点校验通过');
