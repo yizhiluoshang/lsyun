@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lsyun-shell-v43';
+const CACHE_NAME = 'lsyun-shell-v44';
 const MAX_CACHE_ENTRIES = 64;
 const APP_SHELL = [
   './',
@@ -66,7 +66,8 @@ function cacheResponse(request, response) {
     .then(async (cache) => {
       await cache.put(request, copy);
       await trimCache(cache);
-    });
+    })
+    .catch(() => {});
 }
 
 self.addEventListener('fetch', (event) => {
