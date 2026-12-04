@@ -58,15 +58,8 @@ function initEmailCopy() {
   };
 
   const showState = (copied) => {
-    const text = copied ? '复制成功' : '复制失败';
     link.classList.toggle('is-copied', copied);
     link.classList.toggle('is-copy-error', !copied);
-    if (label) {
-      label.dataset.text = text;
-      label.textContent = text;
-    }
-    link.setAttribute('aria-label', copied ? `邮箱复制成功：${email}` : `邮箱复制失败：${email}`);
-    if (feedback) feedback.textContent = copied ? '复制成功' : '邮箱地址复制失败';
     window.clearTimeout(resetTimer);
     resetTimer = window.setTimeout(reset, 2000);
   };
