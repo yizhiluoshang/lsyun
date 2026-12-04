@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lsyun-shell-v25';
+const CACHE_NAME = 'lsyun-shell-v26';
 const APP_SHELL = [
   './',
   './index.html',
@@ -17,6 +17,9 @@ const APP_SHELL = [
   './og-cover.jpg',
   './og-cover.webp',
   './og-cover.avif',
+  './og-cover-dark.jpg',
+  './og-cover-dark.webp',
+  './og-cover-dark.avif',
   './assets/favicon.svg',
   './mashan-subset.ttf'
 ];

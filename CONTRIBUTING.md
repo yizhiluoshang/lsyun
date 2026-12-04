@@ -8,10 +8,17 @@
 2. 本地完成修改后依次运行：
 
    ```bash
-   npm run check        # JS 语法检查
-   npm run lint         # ESLint
-   npm run verify:assets # 本地资源存在性校验
-   npm run test         # 静态站点测试
+   npm run check          # JS 语法检查
+   npm run lint           # ESLint
+   npm run check:html     # HTML 结构与无障碍元信息校验
+   npm run check:links    # 内部链接与 Manifest 链接校验
+   npm run check:css      # CSS 可访问样式校验
+   npm run verify:assets  # 本地资源存在性校验
+   npm run budget         # 静态资源体积预算
+   npm run cwv:budget     # Core Web Vitals 静态护栏
+   npm run smoke          # 首页、404、Manifest、SW 冒烟测试
+   npm run test           # 静态站点测试
+   npm run check:release # 版本号与 SW 缓存名一致性校验
    ```
 
 3. 推送分支并发起 Pull Request，描述改动内容与动机。

@@ -14,8 +14,17 @@
 - Manifest 增加 `share_target`，支持移动端 PWA 通过系统分享入口进入页面。
 - 封面与图标补充 WebP / AVIF 优化版本，原 PNG / JPEG 资源继续保留作为兼容降级。
 - Dependabot 将 ESLint 与 `@eslint/js` 归入同一升级分组，避免配套工具链分批升级产生版本错位。
+- 新增主页内容跳转链接、邮箱复制 aria-live 反馈区域，并监听系统减弱动画偏好的运行时变化。
+- 新增网页分享按钮与 PWA 安装提示；Manifest 补充快捷方式与安装截图。
+- CI 增加 HTML 结构与无障碍校验、链接校验、CSS 可访问样式校验、发布一致性校验、静态站点冒烟测试与 Core Web Vitals 体积护栏。
+- Person 结构化数据补充公开 `sameAs` 链接与 `knowsAbout` 字段。
+- 邮箱在页面交互属性中使用 Base64 编码还原，避免邮箱地址直接裸露在可复制属性中。
+- 新增深色模式社交封面 JPEG / WebP / AVIF 版本；PNG 兜底图标重新量化压缩，保持原尺寸与透明通道。
+- EdgeOne 静态资源补充长缓存策略，HTML 与 Manifest 使用较短缓存，避免旧页面与旧清单长期残留。
 
 ### Changed
+- Service Worker 缓存版本升级至 `lsyun-shell-v26`，旧缓存自动清理；外壳缓存纳入深色封面资源。
+- `package.json` 声明 Node 22 兼容范围，并补充 `.nvmrc`。
 - 访问量计数：脚本失败 / 中断 / 超时未写入时隐藏计数块；后续成功写入真实数值后自动恢复显示。
 - ESLint 补齐 `clearTimeout`、`Date` 等浏览器全局变量声明。
 - 同步 `sitemap.xml` 的最后修改日期；404 页补齐描述、主题色与 CSP 元信息，返回首页入口保持可直接点击。

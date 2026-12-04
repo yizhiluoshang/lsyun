@@ -6,6 +6,7 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "dir": "ltr",
   "orientation": "portrait-primary",
   "background_color": "#f8f9fa",
@@ -21,6 +22,30 @@
       "url": "url"
     }
   },
+  "shortcuts": [
+    {
+      "name": "联系邮箱",
+      "short_name": "邮箱",
+      "description": "打开邮件联系一只落殇",
+      "url": "./?action=email",
+      "icons": [
+        {
+          "src": "apple-touch-icon.png",
+          "sizes": "180x180",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "og-cover.webp",
+      "sizes": "1200x630",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "落殇云水墨粒子主页"
+    }
+  ],
   "icons": [
     {
       "src": "apple-touch-icon.png",
