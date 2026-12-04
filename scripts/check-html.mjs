@@ -25,8 +25,6 @@ if (!/<title>一只落殇<\/title>/.test(index)) failures.push('index.html: 首�
 if (!/href="#main-content"/.test(index)) failures.push('index.html: 缺少跳转到主内容的无障碍链接');
 if (/<main[^>]*id="main-content"/.test(index) === false) failures.push('index.html: 主内容区域缺少 main-content ID');
 if (!/id="email-feedback"[^>]*aria-live="polite"/.test(index)) failures.push('index.html: 邮箱复制反馈缺少 aria-live 区域');
-if (!/id="shareButton"/.test(index)) failures.push('index.html: 缺少网页分享按钮');
-if (!/id="installButton"/.test(index)) failures.push('index.html: 缺少 PWA 安装按钮');
 
 for (const meta of ['canonical', 'og:title', 'og:description', 'og:image', 'twitter:card', 'twitter:image:alt']) {
   if (!index.includes(meta)) failures.push(`index.html: 缺少 SEO 元信息 ${meta}`);

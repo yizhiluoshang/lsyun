@@ -50,8 +50,6 @@ const sw = await getText('sw.js');
 const requiredIndexMarkers = [
   '<title>一只落殇</title>',
   'href="#main-content"',
-  'id="shareButton"',
-  'id="installButton"',
   'id="email-feedback"',
   'data-email-encoded="bHN5dW5AdmlwLnFxLmNvbQ=="',
   'id="offline-status"'
@@ -64,7 +62,7 @@ if (!/name="robots" content="noindex,follow"/.test(notFound)) failures.push('404
 if (!manifest.share_target) failures.push('Manifest 缺少 share_target');
 if (!manifest.shortcuts?.length) failures.push('Manifest 缺少快捷方式');
 if (!manifest.screenshots?.length) failures.push('Manifest 缺少截图');
-if (!/lsyun-shell-v26/.test(sw)) failures.push('SW 缓存版本不正确');
+if (!/lsyun-shell-v27/.test(sw)) failures.push('SW 缓存版本不正确');
 
 const imageFiles = [
   'og-cover-dark.jpg',

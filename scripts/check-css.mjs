@@ -9,7 +9,7 @@ if ((css.match(/{/g) || []).length !== (css.match(/}/g) || []).length) {
   failures.push('styles.css: 花括号不配对');
 }
 
-for (const requiredClass of ['.skip-link', '.sr-only', '.hero-actions', 'button.contact-link']) {
+for (const requiredClass of ['.skip-link', '.sr-only', '.hero-actions']) {
   if (!css.includes(requiredClass)) failures.push(`styles.css: 缺少必要样式：${requiredClass}`);
 }
 

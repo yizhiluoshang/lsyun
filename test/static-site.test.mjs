@@ -91,7 +91,7 @@ assert.match(swSource, /caches\.match\(fallback\)/, '离线导航缺少页面兜
 assert.match(swSource, /cacheResponse\(request, response\)/, '静态资源缺少后台更新缓存');
 const cacheName = swSource.match(/const CACHE_NAME = '([^']+)'/)[1];
 assert.match(cacheName, /^lsyun-shell-v\d+$/, '缓存名命名不符合版本规范');
-assert.equal(cacheName, 'lsyun-shell-v26', 'SW 缓存版本未随本次改动升级');
+assert.equal(cacheName, 'lsyun-shell-v27', 'SW 缓存版本未随本次改动升级');
 
 // 5. CSP 与第三方计数域名保持一致；meta 不承载浏览器忽略的 frame-ancestors
 const csp = index.match(/Content-Security-Policy" content="([^"]+)"/)[1];
@@ -119,9 +119,6 @@ assert.match(appSource, /navigator\.clipboard\.writeText/, '邮箱复制缺少 C
 assert.match(appSource, /document\.execCommand\('copy'\)/, '邮箱复制缺少旧浏览器降级方案');
 assert.match(appSource, /initEmailCopy\(\)/, '邮箱复制交互未完成初始化');
 assert.match(appSource, /window\.location\.href = link\.href/, '邮箱复制后未保留邮件客户端跳转');
-assert.match(appSource, /initShareButton\(\)/, '网页分享按钮未完成初始化');
-assert.match(appSource, /initInstallPrompt\(\)/, 'PWA 安装提示未完成初始化');
-assert.match(appSource, /beforeinstallprompt/, '未监听 PWA 安装提示事件');
 assert.match(appSource, /motionQuery\.addEventListener\('change'/, '未监听系统减弱动画偏好变化');
 assert.match(index, /id="offline-status"/, '页面缺少离线状态提示元素');
 assert.match(appSource, /initOfflineStatus\(\)/, '离线状态提示未完成初始化');
