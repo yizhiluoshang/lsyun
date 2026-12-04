@@ -1,0 +1,23 @@
+# 变更记录
+
+本项目为静态个人主页，版本号对应 `sw.js` 中的 `CACHE_NAME`。
+
+## [Unreleased]
+
+### Added
+- 新增根目录 `LICENSE`，明确保留全部权利的版权声明。
+- 新增 `test/static-site.test.mjs`：校验本地资源、SEO 元信息、manifest 图标、SW 外壳资源、CSP 与无障碍基础项。
+- CI 增加静态站点测试与生产依赖高危漏洞审计（`npm audit`）。
+- 新增 Issue 模板：Bug 反馈与功能建议。
+
+### Changed
+- 访问量计数：脚本失败 / 中断 / 超时未写入时隐藏计数块；后续成功写入真实数值后自动恢复显示。
+- ESLint 补齐 `clearTimeout`、`Date` 等浏览器全局变量声明。
+- Service Worker 缓存版本升级至 `lsyun-shell-v20`，旧缓存自动清理。
+
+## [1.0.0] - 2026-12-01
+
+### Added
+- 水墨粒子个人主页、明暗主题、移动端适配与触控交互。
+- PWA 清单、离线 Service Worker、404 兜底页与 SEO 结构化数据。
+- GitHub Pages 与 EdgeOne 静态托管部署配置。
