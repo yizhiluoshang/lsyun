@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lsyun-shell-v29';
+const CACHE_NAME = 'lsyun-shell-v30';
 const APP_SHELL = [
   './',
   './index.html',
@@ -26,6 +26,10 @@ self.addEventListener('install', (event) => {
     caches.open(CACHE_NAME)
       .then((cache) => cache.addAll(APP_SHELL))
       .then(() => self.skipWaiting())
+      .catch((error) => {
+        console.warn('Service worker shell cache failed:', error);
+        return self.skipWaiting();
+      })
   );
 });
 
