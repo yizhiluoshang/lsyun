@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lsyun-shell-v45';
+const CACHE_NAME = 'lsyun-shell-v46';
 const MAX_CACHE_ENTRIES = 64;
 const APP_SHELL = [
   './',
@@ -87,7 +87,7 @@ self.addEventListener('fetch', (event) => {
           return response;
         })
         .catch(() => {
-          const fallback = new URL(request.url).pathname === '/' ? './index.html' : './404.html';
+          const fallback = url.pathname === '/' ? './index.html' : './404.html';
           return caches.match(fallback);
         })
     );

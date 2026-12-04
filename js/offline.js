@@ -13,16 +13,18 @@ function initOfflineStatus() {
 
   const handleOnline = () => setOffline(false);
   const handleOffline = () => setOffline(true);
+  const handlePageHide = () => teardown();
 
   const teardown = () => {
     window.removeEventListener('online', handleOnline);
     window.removeEventListener('offline', handleOffline);
+    window.removeEventListener('pagehide', handlePageHide);
   };
 
   setOffline(typeof navigator.onLine === 'boolean' && !navigator.onLine);
   window.addEventListener('online', handleOnline);
   window.addEventListener('offline', handleOffline);
-  window.addEventListener('pagehide', teardown, { once: true });
+  window.addEventListener('pagehide', handlePageHide, { once: true });
 }
 
 export { initOfflineStatus };
