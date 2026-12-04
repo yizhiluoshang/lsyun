@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### Changed
+- Service Worker 缓存版本升级至 `lsyun-shell-v29`；精简未被 HTML 与 Manifest 引用的封面格式，并合并重复的体积预算脚本。
+- 清理脚本与样式中的冗余字段、重复选择器和无用初始化路径，保持页面交互与视觉不变。
+
 ### Added
 - 新增根目录 `LICENSE`，明确保留全部权利的版权声明。
 - 新增 `test/static-site.test.mjs`：校验本地资源、SEO 元信息、manifest 图标、SW 外壳资源、CSP 与无障碍基础项。

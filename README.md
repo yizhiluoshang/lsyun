@@ -33,7 +33,6 @@ npm run check:html     # HTML 结构、SEO 与无障碍元信息校验
 npm run check:links    # 内部链接、外链与 Manifest 快捷方式校验
 npm run check:css      # CSS 结构与焦点、减弱动画样式校验
 npm run verify:assets  # 本地资源存在性校验
-npm run budget         # 静态资源性能预算校验
 npm run cwv:budget    # Core Web Vitals 静态体积护栏
 npm run smoke          # 首页、404、Manifest、SW 与封面资源冒烟测试
 npm run test           # 静态站点自动化测试
@@ -51,15 +50,14 @@ npm run license:check  # 依赖许可证校验
 - `sw.js`：首页静态资源离线缓存；HTML 优先网络更新，静态资源采用缓存与后台更新结合；离线根路径回首页，其他未命中路径回 404 页，资源失败返回 503 兜底响应
 - `edgeone.json`：EdgeOne 域名跳转、安全响应头与静态资源缓存策略
 - `mashan-subset.ttf`：页面书法字体子集
-- `og-cover.jpg`、`og-cover.webp`、`og-cover.avif`：浅色社交分享封面；`og-cover-dark.*` 为深色封面版本
+- `og-cover.jpg`、`og-cover.webp`：浅色社交分享封面；`og-cover-dark.webp` 为深色封面版本
 - `icon-192.webp`、`icon-512.webp`：现代格式 PWA 图标；同名 PNG 保留作为兼容降级
 - `scripts/verify-assets.mjs`：检查 HTML、manifest 和 Service Worker 引用的本地资源是否存在
 - `scripts/check-html.mjs`：检查 HTML 结构、SEO 字段、交互元素可访问名称与结构化数据
 - `scripts/check-links.mjs`：检查内部路径、外链、邮箱链接与 Manifest 快捷方式
 - `scripts/check-css.mjs`：检查 CSS 配对、焦点可见性与减弱动画样式
 - `scripts/check-release.mjs`：检查 Node 引擎、资源版本号、SW 缓存名与 CHANGELOG 一致性
-- `scripts/budget.mjs`：检查关键脚本、样式、字体与图片是否超过体积预算
-- `scripts/cwv-budget.mjs`：校验 LCP 封面、脚本、样式与字体的静态体积护栏；真实 LCP、CLS、TBT 需由浏览器性能工具采集
+- `scripts/cwv-budget.mjs`：校验关键脚本、样式、字体、封面与图标的静态体积护栏；真实 LCP、CLS、TBT 需由浏览器性能工具采集
 - `scripts/check-licenses.mjs`：检查开发依赖许可证是否在允许清单内
 - `scripts/smoke.mjs`：本地静态站点冒烟测试，覆盖首页、404、Manifest、SW 与封面资源
 - `test/static-site.test.mjs`：静态站点资源、SEO、manifest、CSP、无障碍与运行时交互断言
@@ -71,7 +69,7 @@ npm run license:check  # 依赖许可证校验
 ## 发布维护要点
 
 1. 修改 `index.html`、`404.html`、`styles.css`、`app.js` 时，同步更新 HTML 中的资源版本号。
-2. 更新 `sw.js` 时提升 `CACHE_NAME`，确保旧缓存被清理；当前缓存名为 `lsyun-shell-v28`。
+2. 更新 `sw.js` 时提升 `CACHE_NAME`，确保旧缓存被清理；当前缓存名为 `lsyun-shell-v29`。
 3. 在 EdgeOne / Pages 后台确认 `http://`、裸域名和 `www` 域名都能按预期跳转到正式 HTTPS 地址，并确认强制 HTTPS 已开启。
 4. PWA 图标位于根目录：`apple-touch-icon.png`、`icon-192.png`、`icon-512.png`。
 5. 访问量计数依赖第三方 Vercount 脚本；脚本加载失败、中断或 3 秒后仍未写入数值时，页面会隐藏计数区域；若脚本稍后成功写入真实数值，计数区域会自动重新显示。SRI 完整性校验取决于第三方脚本是否允许跨域读取响应；当前保持失败降级策略，不强行破坏计数加载。

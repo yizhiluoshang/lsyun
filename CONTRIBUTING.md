@@ -14,7 +14,6 @@
    npm run check:links    # 内部链接与 Manifest 链接校验
    npm run check:css      # CSS 可访问样式校验
    npm run verify:assets  # 本地资源存在性校验
-   npm run budget         # 静态资源体积预算
    npm run cwv:budget     # Core Web Vitals 静态护栏
    npm run smoke          # 首页、404、Manifest、SW 冒烟测试
    npm run test           # 静态站点测试
