@@ -14,7 +14,9 @@
 ### Changed
 - 访问量计数：脚本失败 / 中断 / 超时未写入时隐藏计数块；后续成功写入真实数值后自动恢复显示。
 - ESLint 补齐 `clearTimeout`、`Date` 等浏览器全局变量声明。
-- Service Worker 缓存版本升级至 `lsyun-shell-v22`，旧缓存自动清理。
+- 同步 `sitemap.xml` 的最后修改日期；404 页补齐描述、主题色与 CSP 元信息。
+- 从 `<meta>` CSP 移除浏览器忽略的 `frame-ancestors`；防嵌套保护继续由 EdgeOne HTTP 响应头提供。
+- Service Worker 缓存版本升级至 `lsyun-shell-v23`，旧缓存自动清理。
 
 ## [1.0.0] - 2026-12-01
 

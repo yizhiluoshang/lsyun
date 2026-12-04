@@ -7,6 +7,8 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
 const htmlFiles = ['index.html', '404.html'];
 const html = Object.fromEntries(htmlFiles.map((file) => [file, read(file)]));
+const sitemap = read('sitemap.xml');
+assert.match(sitemap, /<lastmod>2026-12-04<\/lastmod>/, 'sitemap 最后修改日期未同步到最新页面改动');
 
 // 1. 本地引用资源必须存在（与 verify-assets.mjs 交叉复核）
 function localRef(ref) {
@@ -55,13 +57,17 @@ const shell = [...swSource.matchAll(/'\.\/([^']+)'/g)].map((m) => m[1]);
 for (const file of shell) {
   assert.ok(fs.existsSync(path.join(root, file)), `sw.js 缺少外壳资源：${file}`);
 }
+for (const icon of manifest.icons) {
+  assert.ok(shell.includes(icon.src), `SW 外壳未缓存 manifest 图标：${icon.src}`);
+}
 const cacheName = swSource.match(/const CACHE_NAME = '([^']+)'/)[1];
 assert.match(cacheName, /^lsyun-shell-v\d+$/, '缓存名命名不符合版本规范');
 
-// 5. CSP 与第三方计数域名保持一致
+// 5. CSP 与第三方计数域名保持一致；meta 不承载浏览器忽略的 frame-ancestors
 const csp = index.match(/Content-Security-Policy" content="([^"]+)"/)[1];
 assert.ok(csp.includes('events.vercount.one'), 'CSP 未包含计数服务域名');
 assert.ok(csp.includes("object-src 'none'"), 'CSP 缺少 object-src 限制');
+assert.doesNotMatch(csp, /frame-ancestors/, 'meta CSP 不应包含被浏览器忽略的 frame-ancestors');
 
 // 6. 无障碍基础：画布隐藏、链接具备可访问名称
 assert.match(index, /<canvas[^>]*aria-hidden="true"/, 'canvas 缺少 aria-hidden');
@@ -77,6 +83,10 @@ assert.match(appSource, /window\.location\.href = link\.href/, '邮箱复制后�
 
 const notFound = html['404.html'];
 const homeLink = notFound.match(/<a[^>]*class="contact-link"[^>]*>/)[0];
+assert.match(homeLink, /href="\.\//, '404 返回首页链接路径不正确');
 assert.match(homeLink, /aria-label=/, '404 返回首页链接缺少 aria-label');
+assert.match(notFound, /name="description"/, '404 页面缺少描述元信息');
+assert.match(notFound, /theme-color/, '404 页面缺少主题色元信息');
+assert.match(notFound, /Content-Security-Policy/, '404 页面缺少 CSP 元信息');
 
 console.log('test: 全部静态站点校验通过');
