@@ -561,6 +561,7 @@ class SceneEngine {
     this.cache = new GradientCache();
     this.themeQuery = window.matchMedia('(prefers-color-scheme: dark)');
     this.motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.onThemeChange = () => this.readTheme();
     this.readTheme();
     this.reducedMotion = this.motionQuery.matches;
     this.motionQuery.addEventListener('change', (event) => {
@@ -597,7 +598,7 @@ class SceneEngine {
     window.addEventListener('resize', this.onResize);
     window.addEventListener('blur', this.onWindowBlur);
     document.addEventListener('visibilitychange', this.onVisibilityChange);
-    this.themeQuery.addEventListener('change', () => this.readTheme());
+    this.themeQuery.addEventListener('change', this.onThemeChange);
     this.initScene();
     this.bindEvents();
   }
@@ -616,18 +617,32 @@ class SceneEngine {
   resize() {
     this.width = window.innerWidth;
     this.height = window.innerHeight;
-    this.ink.width = this.width;
-    this.ink.height = this.height;
-    this.background.width = this.width;
-    this.background.height = this.height;
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const pixelWidth = Math.round(this.width * this.dpr);
+    const pixelHeight = Math.round(this.height * this.dpr);
+    this.ink.width = pixelWidth;
+    this.ink.height = pixelHeight;
+    this.background.width = pixelWidth;
+    this.background.height = pixelHeight;
+    this.inkCtx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.bgCtx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     this.syncParticleCount();
   }
 
   syncParticleCount() {
-    this.particles = Array.from(
-      { length: this.particleCount() },
-      () => new AmbientParticle(this),
-    );
+    const desiredCount = this.particleCount();
+    if (!this.particles.length) {
+      this.particles = Array.from(
+        { length: desiredCount },
+        () => new AmbientParticle(this),
+      );
+      return;
+    }
+    if (desiredCount > this.particles.length) {
+      while (this.particles.length < desiredCount) this.particles.push(new AmbientParticle(this));
+    } else {
+      this.particles.length = desiredCount;
+    }
   }
 
   particleCount() {
@@ -772,6 +787,18 @@ class SceneEngine {
     window.cancelAnimationFrame(this.rafId);
     this.rafId = null;
   }
+
+  destroy() {
+    this.stop();
+    window.removeEventListener('resize', this.onResize);
+    window.removeEventListener('blur', this.onWindowBlur);
+    document.removeEventListener('visibilitychange', this.onVisibilityChange);
+    this.themeQuery.removeEventListener('change', this.onThemeChange);
+    this.ink.removeEventListener('mousemove', this.onMouseMove);
+    this.ink.removeEventListener('touchmove', this.onTouchMove);
+    this.ink.removeEventListener('mousedown', this.onMouseDown);
+    this.ink.removeEventListener('touchstart', this.onTouchStart);
+  }
 }
 
 function syncVisitCounter() {
@@ -829,6 +856,8 @@ function initVisitCounter() {
   }, 3000);
 }
 
+let sceneEngine = null;
+
 function initScene() {
   const inkCanvas = byId('ink-canvas');
   const backgroundCanvas = byId('bg-canvas');
@@ -837,6 +866,7 @@ function initScene() {
   const engine = new SceneEngine(inkCanvas, backgroundCanvas);
   if (!engine.contextReady) return null;
 
+  sceneEngine = engine;
   if (engine.reducedMotion) engine.renderStatic();
   else engine.start();
   return engine;
@@ -979,3 +1009,6 @@ initOfflineStatus();
 initEmailCopy();
 initCopyGuard(byId('contactLink'));
 openEmailShortcutIfRequested();
+window.addEventListener('pagehide', () => {
+  if (sceneEngine) sceneEngine.destroy();
+});
