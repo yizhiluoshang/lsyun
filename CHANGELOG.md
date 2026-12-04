@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Changed
+- Service Worker 缓存版本升级至 `lsyun-shell-v32`；补全 404 SEO/PWA 元信息，动画引擎增加销毁收口、DPR 适配与粒子保留策略，并补充 SVG 长缓存。
 - Service Worker 缓存版本升级至 `lsyun-shell-v31`；404 页面接入与首页一致的水墨粒子画布动画。
 - Service Worker 缓存版本升级至 `lsyun-shell-v30`；场景切后台或窗口失焦时清理鼠标轨迹与点击涟漪，避免恢复后残留残影。
 - 统一社交分享、PWA 清单与结构化数据中的站点名称为「一只落殇」；联系邮箱按钮补充移动端最小点击热区。
