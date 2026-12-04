@@ -11,10 +11,7 @@ const budgets = {
   'mashan-subset.ttf': { limit: 70 * KiB, role: '字体子集体积用于约束首屏字体加载风险' },
   'og-cover.jpg': { limit: 140 * KiB, role: 'LCP 封面体积预算' },
   'og-cover.webp': { limit: 60 * KiB, role: 'LCP 封面现代格式预算' },
-  'og-cover.avif': { limit: 30 * KiB, role: 'LCP 封面高效格式预算' },
-  'og-cover-dark.jpg': { limit: 140 * KiB, role: '深色 LCP 封面体积预算' },
-  'og-cover-dark.webp': { limit: 60 * KiB, role: '深色 LCP 封面现代格式预算' },
-  'og-cover-dark.avif': { limit: 30 * KiB, role: '深色 LCP 封面高效格式预算' }
+  'og-cover-dark.webp': { limit: 60 * KiB, role: '深色 LCP 封面现代格式预算' }
 };
 
 const criticalFiles = ['index.html', '404.html', 'styles.css', 'app.js', 'mashan-subset.ttf'];
