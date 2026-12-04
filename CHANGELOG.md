@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Changed
+- Service Worker 缓存版本升级至 `lsyun-shell-v34`；修正点击触发的「落殇」文字粒子画布变换，保留 DPR 缩放，使粒子爆发位置与实际点击坐标一致。
 - Service Worker 缓存版本升级至 `lsyun-shell-v33`；联系按钮改用弹性居中布局，排除隐藏反馈区域和离屏跳转链接的残留点击热区，使文字视觉中心与命中区域保持对齐。
 - Service Worker 缓存版本升级至 `lsyun-shell-v32`；补全 404 SEO/PWA 元信息，动画引擎增加销毁收口、DPR 适配与粒子保留策略，并补充 SVG 长缓存。
 - Service Worker 缓存版本升级至 `lsyun-shell-v31`；404 页面接入与首页一致的水墨粒子画布动画。
