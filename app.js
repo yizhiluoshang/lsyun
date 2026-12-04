@@ -894,6 +894,7 @@ function initEmailCopy() {
     }
 
     showState(copied);
+    window.location.href = link.href;
   });
 }
 
