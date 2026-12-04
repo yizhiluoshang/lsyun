@@ -616,6 +616,7 @@ class SceneEngine {
     this.onTouchMove = this.onTouchMove.bind(this);
     this.onMouseDown = this.onMouseDown.bind(this);
     this.onTouchStart = this.onTouchStart.bind(this);
+    this.onUiActivate = this.onUiActivate.bind(this);
     this.onWindowBlur = this.onWindowBlur.bind(this);
     this.onVisibilityChange = this.onVisibilityChange.bind(this);
 
@@ -702,6 +703,7 @@ class SceneEngine {
     this.ink.addEventListener('touchmove', this.onTouchMove, { passive: false });
     this.ink.addEventListener('mousedown', this.onMouseDown);
     this.ink.addEventListener('touchstart', this.onTouchStart, { passive: false });
+    document.addEventListener('click', this.onUiActivate);
   }
 
   updatePointer(x, y) {
@@ -778,6 +780,24 @@ class SceneEngine {
     event.preventDefault();
     const rect = this.ink.getBoundingClientRect();
     this.addSplash(touch.clientX - rect.left, touch.clientY - rect.top, 'touch');
+  }
+
+  onUiActivate(event) {
+    if (this.reducedMotion) return;
+    if (!(event.target instanceof Element)) return;
+    const control = event.target.closest('.contact-link');
+    if (!control) return;
+
+    const canvasRect = this.ink.getBoundingClientRect();
+    const controlRect = control.getBoundingClientRect();
+    const hasPointer = Number.isFinite(event.clientX) && Number.isFinite(event.clientY);
+    const x = hasPointer
+      ? event.clientX - canvasRect.left
+      : controlRect.left - canvasRect.left + controlRect.width / 2;
+    const y = hasPointer
+      ? event.clientY - canvasRect.top
+      : controlRect.top - canvasRect.top + controlRect.height / 2;
+    this.addSplash(x, y, 'ui');
   }
 
   markContextUnavailable() {
@@ -860,6 +880,7 @@ class SceneEngine {
     this.ink.removeEventListener('touchmove', this.onTouchMove);
     this.ink.removeEventListener('mousedown', this.onMouseDown);
     this.ink.removeEventListener('touchstart', this.onTouchStart);
+    document.removeEventListener('click', this.onUiActivate);
   }
 }
 
