@@ -61,10 +61,10 @@ if (!/name="robots" content="noindex,follow"/.test(notFound)) failures.push('404
 if (!manifest.share_target) failures.push('Manifest 缺少 share_target');
 if (!manifest.shortcuts?.length) failures.push('Manifest 缺少快捷方式');
 if (!manifest.screenshots?.length) failures.push('Manifest 缺少截图');
-if (!/lsyun-shell-v42/.test(sw)) failures.push('SW 缓存版本不正确');
+if (!/lsyun-shell-v43/.test(sw)) failures.push('SW 缓存版本不正确');
 if (!/id="bg-canvas" aria-hidden="true"/.test(notFound)) failures.push('404 页面缺少背景动画画布');
 if (!/id="ink-canvas" aria-hidden="true"/.test(notFound)) failures.push('404 页面缺少墨色动画画布');
-if (!/app\.js\?v=20261204-20/.test(notFound)) failures.push('404 页面未加载首页动画脚本');
+if (!/app\.js\?v=20261204-21/.test(notFound)) failures.push('404 页面未加载首页动画脚本');
 if (!/id="offline-status"/.test(notFound)) failures.push('404 页面缺少离线状态提示区域');
 
 const imageFiles = [

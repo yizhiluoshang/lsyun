@@ -98,6 +98,7 @@ function openEmailShortcutIfRequested() {
 }
 
 function initCopyGuard(contactLink) {
+  if (!contactLink) return;
   const isAllowedTarget = (target) => {
     if (!target || !(target instanceof Element)) return false;
     if (target.tagName === 'TEXTAREA') return true;
