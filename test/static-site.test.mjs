@@ -91,7 +91,7 @@ assert.match(swSource, /caches\.match\(fallback\)/, '离线导航缺少页面兜
 assert.match(swSource, /cacheResponse\(request, response\)/, '静态资源缺少后台更新缓存');
 const cacheName = swSource.match(/const CACHE_NAME = '([^']+)'/)[1];
 assert.match(cacheName, /^lsyun-shell-v\d+$/, '缓存名命名不符合版本规范');
-assert.equal(cacheName, 'lsyun-shell-v31', 'SW 缓存版本未随本次改动升级');
+assert.equal(cacheName, 'lsyun-shell-v32', 'SW 缓存版本未随本次改动升级');
 
 // 5. CSP 与第三方计数域名保持一致；meta 不承载浏览器忽略的 frame-ancestors
 const csp = index.match(/Content-Security-Policy" content="([^"]+)"/)[1];
@@ -136,11 +136,17 @@ assert.match(homeLink, /aria-label=/, '404 返回首页链接缺少 aria-label')
 assert.match(notFound, /name="description"/, '404 页面缺少描述元信息');
 assert.match(notFound, /theme-color/, '404 页面缺少主题色元信息');
 assert.match(notFound, /Content-Security-Policy/, '404 页面缺少 CSP 元信息');
+assert.match(notFound, /rel="canonical"/, '404 页面缺少 canonical 链接');
+assert.match(notFound, /property="og:title"/, '404 页面缺少 OG 标题元信息');
+assert.match(notFound, /name="twitter:card"/, '404 页面缺少 Twitter 卡片元信息');
+assert.match(notFound, /rel="manifest"/, '404 页面缺少 Manifest 链接');
+assert.match(notFound, /rel="icon"/, '404 页面缺少图标链接');
 assert.match(notFound, /href="#main-content"/, '404 页面缺少跳转到主内容的无障碍链接');
 assert.match(notFound, /<main[^>]*id="main-content"/, '404 主内容区域缺少 main-content ID');
 for (const canvas of [...notFound.matchAll(/<canvas[^>]*>/g)].map((match) => match[0])) {
   assert.match(canvas, /aria-hidden="true"/, '404 动画画布缺少 aria-hidden');
 }
-assert.match(notFound, /app\.js\?v=20261204-09/, '404 页面未加载首页动画脚本');
+assert.match(notFound, /id="offline-status"/, '404 页面缺少离线状态提示区域');
+assert.match(notFound, /app\.js\?v=20261204-10/, '404 页面未加载首页动画脚本');
 
 console.log('test: 全部静态站点校验通过');
