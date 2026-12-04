@@ -6,7 +6,7 @@ const packageFile = path.join(root, 'package.json');
 const packageMetadata = JSON.parse(fs.readFileSync(packageFile, 'utf8'));
 const dependencies = {
   ...(packageMetadata.dependencies || {}),
-  ...(packageMetadata.devDependencies || {}),
+  ...(packageMetadata.devDependencies || {})
 };
 
 const allowedLicenses = new Set([
@@ -15,7 +15,7 @@ const allowedLicenses = new Set([
   'BSD-2-Clause',
   'BSD-3-Clause',
   'ISC',
-  'BlueOak-1.0.0',
+  'BlueOak-1.0.0'
 ]);
 
 function readLicense(license) {
