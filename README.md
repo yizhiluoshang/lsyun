@@ -43,9 +43,9 @@ npm run license:check  # 依赖许可证校验
 
 ## 目录说明
 
-- `index.html`：页面结构、SEO 元信息、无障碍入口、分享与安装按钮、结构化数据
+- `index.html`：页面结构、SEO 元信息、无障碍入口、邮箱联系入口与结构化数据
 - `404.html`：离线与路由未命中时的错误页
-- `app.js`：水墨粒子场景动画、主题色适配、访问量计数、邮箱复制、分享/安装入口与 Service Worker 注册
+- `app.js`：水墨粒子场景动画、主题色适配、访问量计数、邮箱复制与 Service Worker 注册
 - `styles.css`：水墨主题、深色模式、移动端适配、焦点可见性、跳过链接与按钮样式
 - `manifest.webmanifest`：PWA 安装清单、`share_target`、快捷方式与安装截图
 - `sw.js`：首页静态资源离线缓存；HTML 优先网络更新，静态资源采用缓存与后台更新结合；离线根路径回首页，其他未命中路径回 404 页，资源失败返回 503 兜底响应
@@ -71,7 +71,7 @@ npm run license:check  # 依赖许可证校验
 ## 发布维护要点
 
 1. 修改 `index.html`、`404.html`、`styles.css`、`app.js` 时，同步更新 HTML 中的资源版本号。
-2. 更新 `sw.js` 时提升 `CACHE_NAME`，确保旧缓存被清理；当前缓存名为 `lsyun-shell-v26`。
+2. 更新 `sw.js` 时提升 `CACHE_NAME`，确保旧缓存被清理；当前缓存名为 `lsyun-shell-v27`。
 3. 在 EdgeOne / Pages 后台确认 `http://`、裸域名和 `www` 域名都能按预期跳转到正式 HTTPS 地址，并确认强制 HTTPS 已开启。
 4. PWA 图标位于根目录：`apple-touch-icon.png`、`icon-192.png`、`icon-512.png`。
 5. 访问量计数依赖第三方 Vercount 脚本；脚本加载失败、中断或 3 秒后仍未写入数值时，页面会隐藏计数区域；若脚本稍后成功写入真实数值，计数区域会自动重新显示。SRI 完整性校验取决于第三方脚本是否允许跨域读取响应；当前保持失败降级策略，不强行破坏计数加载。
@@ -91,7 +91,6 @@ npm run license:check  # 依赖许可证校验
 - **旧样式 / 旧脚本仍在**：Service Worker 缓存未刷新；确认 `sw.js` 的 `CACHE_NAME` 已升级，硬刷新或等待下次缓存后台更新。
 - **计数不显示**：计数服务脚本被拦截或加载超时；属预期降级，网络恢复后自动恢复；可检查浏览器控制台与 CSP 配置。
 - **图标 / 封面不显示**：运行 `npm run verify:assets` 核对资源路径和文件名。
-- **分享或安装按钮不显示**：浏览器不支持 Web Share 或 PWA 安装提示时按钮保持隐藏，不影响邮箱联系与页面浏览。
 
 ## 安全与依赖
 

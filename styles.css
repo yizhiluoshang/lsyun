@@ -192,11 +192,6 @@ body {
   outline: none;
 }
 
-button.contact-link {
-  font: inherit;
-  cursor: pointer;
-}
-
 a:focus-visible,
 .contact-link:focus-visible,
 .record-text:focus-visible {
