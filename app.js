@@ -590,9 +590,13 @@ class SceneEngine {
     this.onTouchMove = this.onTouchMove.bind(this);
     this.onMouseDown = this.onMouseDown.bind(this);
     this.onTouchStart = this.onTouchStart.bind(this);
+    this.onWindowBlur = this.onWindowBlur.bind(this);
+    this.onVisibilityChange = this.onVisibilityChange.bind(this);
 
     this.resize();
     window.addEventListener('resize', this.onResize);
+    window.addEventListener('blur', this.onWindowBlur);
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
     this.themeQuery.addEventListener('change', () => this.readTheme());
     this.initScene();
     this.bindEvents();
@@ -680,6 +684,25 @@ class SceneEngine {
   addSplash(x, y) {
     while (this.splashes.length >= CONFIG.maxSplashes) this.splashes.shift();
     this.splashes.push(new Splash(this, x, y));
+  }
+
+  clearTransientEffects() {
+    this.trails = [];
+    this.splashes = [];
+    this.pointer.pressure = 0;
+  }
+
+  onWindowBlur() {
+    this.clearTransientEffects();
+  }
+
+  onVisibilityChange() {
+    if (document.hidden) {
+      this.stop();
+      this.clearTransientEffects();
+    } else if (!this.reducedMotion) {
+      this.start();
+    }
   }
 
   onMouseDown(event) {
@@ -813,13 +836,6 @@ function initScene() {
 
   const engine = new SceneEngine(inkCanvas, backgroundCanvas);
   if (!engine.contextReady) return null;
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-      engine.stop();
-    } else if (!engine.reducedMotion) {
-      engine.start();
-    }
-  });
 
   if (engine.reducedMotion) engine.renderStatic();
   else engine.start();
