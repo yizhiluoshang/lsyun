@@ -50,6 +50,12 @@ for (const canvas of [...index.matchAll(/<canvas[^>]*>/g)].map((match) => match[
 
 const notFound = html['404.html'];
 if (!/name="robots" content="noindex,follow"/.test(notFound)) failures.push('404.html: 404 页面缺少 noindex 声明');
+if (!/rel="canonical"/.test(notFound)) failures.push('404.html: 缺少 canonical 链接');
+for (const meta of ['og:title', 'og:description', 'og:image', 'twitter:card', 'twitter:image:alt']) {
+  if (!notFound.includes(meta)) failures.push(`404.html: 缺少分享元信息 ${meta}`);
+}
+if (!/rel="manifest"/.test(notFound)) failures.push('404.html: 缺少 PWA Manifest 链接');
+if (!/rel="icon"/.test(notFound)) failures.push('404.html: 缺少站点图标链接');
 if (!/href="#main-content"/.test(notFound)) failures.push('404.html: 缺少跳转到主内容的无障碍链接');
 if (!/<main[^>]*id="main-content"/.test(notFound)) failures.push('404.html: 主内容区域缺少 main-content ID');
 for (const canvas of [...notFound.matchAll(/<canvas[^>]*>/g)].map((match) => match[0])) {
