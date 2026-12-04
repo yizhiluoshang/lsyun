@@ -19,7 +19,7 @@ function localRef(ref) {
 }
 
 for (const [file, source] of Object.entries(html)) {
-  const refs = [...source.matchAll(/(?:href|src)="([^"]+)"/g)].map((m) => m[1]);
+  const refs = [...source.matchAll(/(?:href|src)="([^"]+)"/g)].map((match) => match[1]);
   for (const ref of refs) {
     const target = localRef(ref);
     if (target) {
@@ -45,12 +45,21 @@ assert.match(index, /"name": "一只落殇"/, '结构化数据中的作者名称
 // 3. manifest 字段、图标与 EdgeOne 响应头一致
 const manifest = JSON.parse(read('manifest.webmanifest'));
 const edgeone = JSON.parse(read('edgeone.json'));
-const requiredManifestKeys = ['id', 'name', 'short_name', 'description', 'start_url', 'display', 'icons', 'share_target'];
+const requiredManifestKeys = ['id', 'name', 'short_name', 'description', 'start_url', 'display', 'icons', 'share_target', 'shortcuts', 'screenshots'];
 for (const key of requiredManifestKeys) {
   assert.ok(Object.prototype.hasOwnProperty.call(manifest, key), `manifest 缺少字段：${key}`);
 }
 for (const icon of manifest.icons) {
   assert.ok(fs.existsSync(path.join(root, icon.src)), `manifest 图标缺失：${icon.src}`);
+}
+for (const shortcut of manifest.shortcuts) {
+  assert.ok(shortcut.url, 'manifest 快捷方式缺少 URL');
+  for (const icon of shortcut.icons || []) {
+    assert.ok(fs.existsSync(path.join(root, icon.src)), `manifest 快捷方式图标缺失：${icon.src}`);
+  }
+}
+for (const screenshot of manifest.screenshots) {
+  assert.ok(fs.existsSync(path.join(root, screenshot.src)), `manifest 截图缺失：${screenshot.src}`);
 }
 assert.equal(manifest.dir, 'ltr', 'Manifest 缺少文字方向配置');
 assert.equal(manifest.orientation, 'portrait-primary', 'Manifest 缺少屏幕方向配置');
@@ -58,14 +67,14 @@ assert.equal(manifest.share_target.action, './', 'PWA 分享入口路径不正�
 assert.equal(manifest.share_target.method, 'GET', 'PWA 分享入口方法不正确');
 assert.deepEqual(manifest.share_target.params, { title: 'title', text: 'text', url: 'url' }, 'PWA 分享参数不完整');
 
-const optimizedImages = ['og-cover.webp', 'og-cover.avif', 'icon-192.webp', 'icon-512.webp'];
+const optimizedImages = ['og-cover.webp', 'og-cover.avif', 'icon-192.webp', 'icon-512.webp', 'og-cover-dark.webp', 'og-cover-dark.avif'];
 for (const file of optimizedImages) {
   assert.ok(fs.existsSync(path.join(root, file)), `缺少优化图片：${file}`);
 }
 
 // 4. Service Worker 外壳资源必须存在，缓存名唯一且已升级
 const swSource = read('sw.js');
-const shell = [...swSource.matchAll(/'\.\/([^']+)'/g)].map((m) => m[1]);
+const shell = [...swSource.matchAll(/'\.\/([^']+)'/g)].map((match) => match[1]);
 for (const file of shell) {
   assert.ok(fs.existsSync(path.join(root, file)), `sw.js 缺少外壳资源：${file}`);
 }
@@ -82,7 +91,7 @@ assert.match(swSource, /caches\.match\(fallback\)/, '离线导航缺少页面兜
 assert.match(swSource, /cacheResponse\(request, response\)/, '静态资源缺少后台更新缓存');
 const cacheName = swSource.match(/const CACHE_NAME = '([^']+)'/)[1];
 assert.match(cacheName, /^lsyun-shell-v\d+$/, '缓存名命名不符合版本规范');
-assert.equal(cacheName, 'lsyun-shell-v25', 'SW 缓存版本未随本次改动升级');
+assert.equal(cacheName, 'lsyun-shell-v26', 'SW 缓存版本未随本次改动升级');
 
 // 5. CSP 与第三方计数域名保持一致；meta 不承载浏览器忽略的 frame-ancestors
 const csp = index.match(/Content-Security-Policy" content="([^"]+)"/)[1];
@@ -96,18 +105,24 @@ const edgeoneHeaders = edgeone.headers.flatMap((group) => group.headers || []);
 const hasEdgeoneHeader = (key) => edgeoneHeaders.some((header) => header.key === key);
 assert.ok(hasEdgeoneHeader('Referrer-Policy'), 'EdgeOne 缺少 Referrer-Policy 响应头');
 assert.ok(hasEdgeoneHeader('Permissions-Policy'), 'EdgeOne 缺少 Permissions-Policy 响应头');
+assert.ok(hasEdgeoneHeader('Cache-Control'), 'EdgeOne 缺少静态资源缓存策略');
 
 // 6. 无障碍基础：画布隐藏、链接具备可访问名称
 assert.match(index, /<canvas[^>]*aria-hidden="true"/, 'canvas 缺少 aria-hidden');
 const contactLink = index.match(/<a[^>]*id="contactLink"[^>]*>/)[0];
 assert.match(contactLink, /aria-label=/, '联系邮箱链接缺少 aria-label');
-assert.match(contactLink, /data-email="lsyun@vip\.qq\.com"/, '联系邮箱链接缺少邮箱数据属性');
+assert.match(contactLink, /data-email-encoded="bHN5dW5AdmlwLnFxLmNvbQ=="/, '联系邮箱缺少编码后的邮箱数据属性');
+assert.match(index, /id="email-feedback"[^>]*aria-live="polite"/, '邮箱复制反馈缺少 aria-live 区域');
 
 const appSource = read('app.js');
 assert.match(appSource, /navigator\.clipboard\.writeText/, '邮箱复制缺少 Clipboard API 写入逻辑');
 assert.match(appSource, /document\.execCommand\('copy'\)/, '邮箱复制缺少旧浏览器降级方案');
 assert.match(appSource, /initEmailCopy\(\)/, '邮箱复制交互未完成初始化');
 assert.match(appSource, /window\.location\.href = link\.href/, '邮箱复制后未保留邮件客户端跳转');
+assert.match(appSource, /initShareButton\(\)/, '网页分享按钮未完成初始化');
+assert.match(appSource, /initInstallPrompt\(\)/, 'PWA 安装提示未完成初始化');
+assert.match(appSource, /beforeinstallprompt/, '未监听 PWA 安装提示事件');
+assert.match(appSource, /motionQuery\.addEventListener\('change'/, '未监听系统减弱动画偏好变化');
 assert.match(index, /id="offline-status"/, '页面缺少离线状态提示元素');
 assert.match(appSource, /initOfflineStatus\(\)/, '离线状态提示未完成初始化');
 assert.match(appSource, /addEventListener\('online'/, '离线提示未监听网络恢复事件');
