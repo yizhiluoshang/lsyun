@@ -91,7 +91,7 @@ assert.match(swSource, /caches\.match\(fallback\)/, '离线导航缺少页面兜
 assert.match(swSource, /cacheResponse\(request, response\)/, '静态资源缺少后台更新缓存');
 const cacheName = swSource.match(/const CACHE_NAME = '([^']+)'/)[1];
 assert.match(cacheName, /^lsyun-shell-v\d+$/, '缓存名命名不符合版本规范');
-assert.equal(cacheName, 'lsyun-shell-v35', 'SW 缓存版本未随本次改动升级');
+assert.equal(cacheName, 'lsyun-shell-v36', 'SW 缓存版本未随本次改动升级');
 
 // 5. CSP 与第三方计数域名保持一致；meta 不承载浏览器忽略的 frame-ancestors
 const csp = index.match(/Content-Security-Policy" content="([^"]+)"/)[1];
@@ -119,8 +119,15 @@ assert.match(appSource, /navigator\.clipboard\.writeText/, '邮箱复制缺少 C
 assert.match(appSource, /document\.execCommand\('copy'\)/, '邮箱复制缺少旧浏览器降级方案');
 assert.match(appSource, /initEmailCopy\(\)/, '邮箱复制交互未完成初始化');
 assert.match(appSource, /window\.location\.href = link\.href/, '邮箱复制后未保留邮件客户端跳转');
-assert.match(appSource, /motionQuery\.addEventListener\('change'/, '未监听系统减弱动画偏好变化');
+assert.match(appSource, /motionQuery\.addEventListener\('change', this\.onMotionChange\)/, '减弱动画回调未绑定到实例方法');
+assert.match(appSource, /motionQuery\.removeEventListener\('change', this\.onMotionChange\)/, 'destroy 未解绑减弱动画回调');
 assert.match(appSource, /navigator\.hardwareConcurrency/, '未根据设备硬件资源调整粒子数量');
+assert.match(appSource, /Number\.isFinite\(navigator\.hardwareConcurrency\)/, 'CPU 核心数缺少数值范围兜底');
+assert.match(appSource, /Number\.isFinite\(navigator\.deviceMemory\)/, '设备内存缺少数值范围兜底');
+assert.match(appSource, /!this\.rafId/, '页面恢复可见时未判空 RAF，存在双循环风险');
+assert.match(appSource, /const touch = event\.touches && event\.touches\[0\];[\s\S]*if \(!touch\) return;/, '触摸起始事件缺少空目标兜底');
+assert.match(appSource, /dataset\.unavailable = 'true'/, '画布上下文不可用时缺少降级标记');
+assert.match(appSource, /maxEntries/, '渐变缓存缺少容量上限');
 assert.match(appSource, /lastPointerSource/, '鼠标与触摸重复触发时未做事件去重');
 const cssSource = read('styles.css');
 assert.match(cssSource, /env\(safe-area-inset-bottom\)/, '移动端底部安全区样式未纳入样式表');
@@ -151,6 +158,6 @@ for (const canvas of [...notFound.matchAll(/<canvas[^>]*>/g)].map((match) => mat
   assert.match(canvas, /aria-hidden="true"/, '404 动画画布缺少 aria-hidden');
 }
 assert.match(notFound, /id="offline-status"/, '404 页面缺少离线状态提示区域');
-assert.match(notFound, /app\.js\?v=20261204-13/, '404 页面未加载首页动画脚本');
+assert.match(notFound, /app\.js\?v=20261204-14/, '404 页面未加载首页动画脚本');
 
 console.log('test: 全部静态站点校验通过');
