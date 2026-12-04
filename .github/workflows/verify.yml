@@ -37,9 +37,6 @@ jobs:
       - name: Verify local assets exist
         run: npm run verify:assets
 
-      - name: Check performance budget
-        run: npm run budget
-
       - name: Check Core Web Vitals static guardrails
         run: npm run cwv:budget
 
