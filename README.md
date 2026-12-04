@@ -74,7 +74,7 @@ npm run license:check  # 依赖许可证校验
 ## 发布维护要点
 
 1. 修改 `index.html`、`404.html`、`styles.css`、`app.js` 时，同步更新 HTML 中的资源版本号。
-2. 更新 `sw.js` 时提升 `CACHE_NAME`，确保旧缓存被清理；当前缓存名为 `lsyun-shell-v44`。
+2. 更新 `sw.js` 时提升 `CACHE_NAME`，确保旧缓存被清理；当前缓存名为 `lsyun-shell-v45`。
 3. 在 EdgeOne / Pages 后台确认 `http://`、裸域名和 `www` 域名都能按预期跳转到正式 HTTPS 地址，并确认强制 HTTPS 已开启。
 4. PWA 图标位于根目录：`apple-touch-icon.png`、`icon-192.png`、`icon-512.png`；Manifest 提供宽屏主页截图。
 5. 访问量计数依赖第三方 Vercount 脚本；脚本加载失败、中断或 3 秒后仍未写入数值时，页面会隐藏计数区域；若脚本稍后成功写入真实数值，计数区域会自动重新显示。SRI 完整性校验取决于第三方脚本是否允许跨域读取响应；当前保持失败降级策略，不强行破坏计数加载。

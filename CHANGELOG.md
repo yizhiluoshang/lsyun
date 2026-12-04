@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Changed
+- Service Worker 缓存版本升级至 `lsyun-shell-v45`；SW 请求限定 http/https 协议、跳过已消费响应体的缓存写入，激活阶段旧缓存清理与 clients.claim 失败静默收口；入口 SW 注册监听在页面卸载时解绑，避免卸载后触发注册。
 - Service Worker 缓存版本升级至 `lsyun-shell-v44`；文字粒子源像素为空时安全降级为无粒子；引擎销毁时清理待执行的尺寸重排定时器；颜色解析补齐数值范围兜底；SW 缓存写入失败静默收口，避免未处理的 Promise 拒绝。
 - Service Worker 缓存版本升级至 `lsyun-shell-v43`；缺少联系邮箱入口的页面不再挂载复制守卫监听，避免误拦截文本选择与复制。
 - Service Worker 缓存版本升级至 `lsyun-shell-v42`；减弱动画偏好监听与访问计数脚本的错误/中止监听在页面卸载时解绑，避免残留引用。
