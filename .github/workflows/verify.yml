@@ -25,14 +25,32 @@ jobs:
       - name: Run ESLint
         run: npm run lint
 
+      - name: Check HTML structure and accessibility metadata
+        run: npm run check:html
+
+      - name: Check internal and manifest links
+        run: npm run check:links
+
+      - name: Check CSS accessibility styles
+        run: npm run check:css
+
       - name: Verify local assets exist
         run: npm run verify:assets
 
       - name: Check performance budget
         run: npm run budget
 
+      - name: Check Core Web Vitals static guardrails
+        run: npm run cwv:budget
+
+      - name: Run static-site smoke test
+        run: npm run smoke
+
       - name: Run static-site tests
         run: npm run test
+
+      - name: Check release consistency
+        run: npm run check:release
 
       - name: Check dependency licenses
         run: npm run license:check
