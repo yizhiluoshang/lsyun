@@ -8,7 +8,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "check": "node --check app.js",
+    "check": "node --check app.js && node --check js/scene-engine.js && node --check js/email.js && node --check js/visit-counter.js && node --check js/offline.js",
     "lint": "eslint app.js js/**/*.js",
     "check:html": "node scripts/check-html.mjs",
     "check:links": "node scripts/check-links.mjs",
