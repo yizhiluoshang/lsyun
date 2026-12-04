@@ -9,11 +9,12 @@
 - 新增 `test/static-site.test.mjs`：校验本地资源、SEO 元信息、manifest 图标、SW 外壳资源、CSP 与无障碍基础项。
 - CI 增加静态站点测试与生产依赖高危漏洞审计（`npm audit`）。
 - 新增 Issue 模板：Bug 反馈与功能建议。
+- 联系邮箱按钮点击后自动复制邮箱，并提供复制成功 / 失败的界面反馈与旧浏览器剪贴板降级方案。
 
 ### Changed
 - 访问量计数：脚本失败 / 中断 / 超时未写入时隐藏计数块；后续成功写入真实数值后自动恢复显示。
 - ESLint 补齐 `clearTimeout`、`Date` 等浏览器全局变量声明。
-- Service Worker 缓存版本升级至 `lsyun-shell-v20`，旧缓存自动清理。
+- Service Worker 缓存版本升级至 `lsyun-shell-v21`，旧缓存自动清理。
 
 ## [1.0.0] - 2026-12-01
 

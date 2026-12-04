@@ -11,6 +11,7 @@ const CONFIG = {
   },
 };
 
+const EMAIL_ADDRESS = 'lsyun@vip.qq.com';
 const byId = (id) => document.getElementById(id);
 
 function parseRgb(color) {
@@ -823,9 +824,92 @@ function initServiceWorker() {
   });
 }
 
-function initCopyGuard() {
-  document.addEventListener('selectstart', (event) => event.preventDefault());
-  document.addEventListener('copy', (event) => event.preventDefault());
+function copyEmailFallback(email) {
+  const textarea = document.createElement('textarea');
+  textarea.value = email;
+  textarea.setAttribute('readonly', '');
+  textarea.style.position = 'fixed';
+  textarea.style.top = '0';
+  textarea.style.left = '0';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.focus();
+  textarea.select();
+
+  let copied = false;
+  try {
+    copied = document.execCommand('copy');
+  } catch {
+    copied = false;
+  }
+
+  textarea.remove();
+  return copied;
+}
+
+function initEmailCopy() {
+  const link = byId('contactLink');
+  if (!link) return;
+
+  const email = link.dataset.email || EMAIL_ADDRESS;
+  const label = link.querySelector('.ink-text');
+  const idleText = label ? label.dataset.text || label.textContent.trim() : '';
+  let resetTimer = 0;
+
+  const reset = () => {
+    window.clearTimeout(resetTimer);
+    link.classList.remove('is-copied', 'is-copy-error');
+    if (label) {
+      label.dataset.text = idleText;
+      label.textContent = idleText;
+    }
+    link.setAttribute('aria-label', `联系邮箱：${email}`);
+  };
+
+  const showState = (copied) => {
+    const text = copied ? '已复制邮箱' : '复制失败';
+    link.classList.toggle('is-copied', copied);
+    link.classList.toggle('is-copy-error', !copied);
+    if (label) {
+      label.dataset.text = text;
+      label.textContent = text;
+    }
+    link.setAttribute('aria-label', copied ? `邮箱已复制：${email}` : `邮箱复制失败：${email}`);
+    window.clearTimeout(resetTimer);
+    resetTimer = window.setTimeout(reset, 2000);
+  };
+
+  link.addEventListener('click', async (event) => {
+    event.preventDefault();
+
+    let copied = false;
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.writeText) {
+        throw new Error('Clipboard API unavailable');
+      }
+      await navigator.clipboard.writeText(email);
+      copied = true;
+    } catch {
+      copied = copyEmailFallback(email);
+    }
+
+    showState(copied);
+  });
+}
+
+function initCopyGuard(contactLink) {
+  const isAllowedTarget = (target) => {
+    if (!target) return false;
+    if (target.tagName === 'TEXTAREA') return true;
+    return Boolean(contactLink && target.closest && target.closest(contactLink));
+  };
+
+  document.addEventListener('selectstart', (event) => {
+    if (!isAllowedTarget(event.target)) event.preventDefault();
+  });
+  document.addEventListener('copy', (event) => {
+    if (!isAllowedTarget(event.target)) event.preventDefault();
+  });
 }
 
 document.querySelectorAll('.ink-text').forEach((element) => {
@@ -835,4 +919,5 @@ document.querySelectorAll('.ink-text').forEach((element) => {
 initVisitCounter();
 initScene();
 initServiceWorker();
-initCopyGuard();
+initEmailCopy();
+initCopyGuard(byId('contactLink'));
