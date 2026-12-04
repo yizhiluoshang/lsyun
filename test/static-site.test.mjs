@@ -67,6 +67,13 @@ assert.ok(csp.includes("object-src 'none'"), 'CSP 缺少 object-src 限制');
 assert.match(index, /<canvas[^>]*aria-hidden="true"/, 'canvas 缺少 aria-hidden');
 const contactLink = index.match(/<a[^>]*id="contactLink"[^>]*>/)[0];
 assert.match(contactLink, /aria-label=/, '联系邮箱链接缺少 aria-label');
+assert.match(contactLink, /data-email="lsyun@vip\.qq\.com"/, '联系邮箱链接缺少邮箱数据属性');
+
+const appSource = read('app.js');
+assert.match(appSource, /navigator\.clipboard\.writeText/, '邮箱复制缺少 Clipboard API 写入逻辑');
+assert.match(appSource, /document\.execCommand\('copy'\)/, '邮箱复制缺少旧浏览器降级方案');
+assert.match(appSource, /initEmailCopy\(\)/, '邮箱复制交互未完成初始化');
+
 const notFound = html['404.html'];
 const homeLink = notFound.match(/<a[^>]*class="contact-link"[^>]*>/)[0];
 assert.match(homeLink, /aria-label=/, '404 返回首页链接缺少 aria-label');
