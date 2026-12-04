@@ -22,8 +22,13 @@ for (const file of htmlFiles) {
 }
 
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
-for (const icon of manifest.icons || []) {
-  if (!fs.existsSync(path.join(root, icon.src))) missing.push(`manifest: ${icon.src}`);
+const manifestImages = [
+  ...(manifest.icons || []),
+  ...(manifest.shortcuts || []).flatMap((shortcut) => shortcut.icons || []),
+  ...(manifest.screenshots || [])
+];
+for (const image of manifestImages) {
+  if (!fs.existsSync(path.join(root, image.src))) missing.push(`manifest: ${image.src}`);
 }
 
 const swSource = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');

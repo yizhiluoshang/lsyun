@@ -11,12 +11,15 @@ const fileBudgets = {
   'og-cover.jpg': 140 * KiB,
   'og-cover.webp': 60 * KiB,
   'og-cover.avif': 30 * KiB,
+  'og-cover-dark.jpg': 140 * KiB,
+  'og-cover-dark.webp': 60 * KiB,
+  'og-cover-dark.avif': 30 * KiB,
   'apple-touch-icon.png': 60 * KiB,
   'icon-192.png': 70 * KiB,
   'icon-192.webp': 16 * KiB,
   'icon-512.png': 224 * KiB,
   'icon-512.webp': 32 * KiB,
-  'favicon.ico': 60 * KiB,
+  'favicon.ico': 60 * KiB
 };
 
 const criticalFiles = ['index.html', '404.html', 'styles.css', 'app.js', 'mashan-subset.ttf'];
