@@ -256,6 +256,7 @@ class TextParticleField {
     const fontSize = 100;
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
+    if (!ctx) return [];
     canvas.width = fontSize * 2;
     canvas.height = fontSize * 1.5;
     ctx.font = `bold ${fontSize}px "楷体", "KaiTi", serif`;
@@ -547,8 +548,11 @@ class SceneEngine {
   constructor(inkCanvas, backgroundCanvas) {
     this.ink = inkCanvas;
     this.background = backgroundCanvas;
+    this.contextReady = false;
     this.inkCtx = this.ink.getContext('2d', { alpha: true });
     this.bgCtx = this.background.getContext('2d', { alpha: true });
+    if (!this.inkCtx || !this.bgCtx) return;
+    this.contextReady = true;
     this.cache = new GradientCache();
     this.themeQuery = window.matchMedia('(prefers-color-scheme: dark)');
     this.readTheme();
@@ -659,6 +663,7 @@ class SceneEngine {
   }
 
   onTouchMove(event) {
+    if (!(event.target instanceof Element)) return;
     if (event.target.closest('a, button')) return;
     event.preventDefault();
     const rect = this.ink.getBoundingClientRect();
@@ -677,6 +682,7 @@ class SceneEngine {
   }
 
   onTouchStart(event) {
+    if (!(event.target instanceof Element)) return;
     if (event.target.closest('a, button')) return;
     event.preventDefault();
     const rect = this.ink.getBoundingClientRect();
@@ -800,6 +806,7 @@ function initScene() {
   if (!inkCanvas || !backgroundCanvas) return null;
 
   const engine = new SceneEngine(inkCanvas, backgroundCanvas);
+  if (!engine.contextReady) return null;
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
       engine.stop();
@@ -900,7 +907,7 @@ function initEmailCopy() {
 
 function initCopyGuard(contactLink) {
   const isAllowedTarget = (target) => {
-    if (!target) return false;
+    if (!target || !(target instanceof Element)) return false;
     if (target.tagName === 'TEXTAREA') return true;
     return Boolean(contactLink && target.closest && target.closest(contactLink));
   };
