@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lsyun-shell-v44';
+const CACHE_NAME = 'lsyun-shell-v45';
 const MAX_CACHE_ENTRIES = 64;
 const APP_SHELL = [
   './',
@@ -45,6 +45,7 @@ self.addEventListener('activate', (event) => {
         .filter((key) => key !== CACHE_NAME)
         .map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
+      .catch(() => {})
   );
 });
 
@@ -60,7 +61,7 @@ async function trimCache(cache) {
 }
 
 function cacheResponse(request, response) {
-  if (!isCacheable(response)) return;
+  if (!isCacheable(response) || response.bodyUsed) return;
   const copy = response.clone();
   caches.open(CACHE_NAME)
     .then(async (cache) => {
@@ -75,6 +76,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET' || request.url.startsWith('https://events.vercount.one')) return;
 
   const url = new URL(request.url);
+  if (!url.protocol.startsWith('http')) return;
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {

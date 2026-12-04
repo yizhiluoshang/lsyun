@@ -15,11 +15,14 @@ function initServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
   if (location.protocol === 'http:' && location.hostname !== 'localhost') return;
 
-  window.addEventListener('load', () => {
+  const registerOnLoad = () => {
     navigator.serviceWorker.register('./sw.js').catch((error) => {
       console.warn('Service worker registration failed:', error);
     });
-  });
+  };
+
+  window.addEventListener('load', registerOnLoad);
+  window.addEventListener('pagehide', () => window.removeEventListener('load', registerOnLoad), { once: true });
 }
 
 const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
