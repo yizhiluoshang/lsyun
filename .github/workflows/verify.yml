@@ -28,8 +28,14 @@ jobs:
       - name: Verify local assets exist
         run: npm run verify:assets
 
+      - name: Check performance budget
+        run: npm run budget
+
       - name: Run static-site tests
         run: npm run test
+
+      - name: Check dependency licenses
+        run: npm run license:check
 
       - name: Audit dependencies for high vulnerabilities
         run: npm audit --audit-level=high --omit=dev

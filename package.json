@@ -8,6 +8,8 @@
     "lint": "eslint app.js",
     "check": "node --check app.js",
     "verify:assets": "node scripts/verify-assets.mjs",
+    "budget": "node scripts/budget.mjs",
+    "license:check": "node scripts/check-licenses.mjs",
     "test": "node --test test/static-site.test.mjs"
   },
   "devDependencies": {
