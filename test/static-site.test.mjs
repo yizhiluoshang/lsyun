@@ -73,6 +73,7 @@ const appSource = read('app.js');
 assert.match(appSource, /navigator\.clipboard\.writeText/, '邮箱复制缺少 Clipboard API 写入逻辑');
 assert.match(appSource, /document\.execCommand\('copy'\)/, '邮箱复制缺少旧浏览器降级方案');
 assert.match(appSource, /initEmailCopy\(\)/, '邮箱复制交互未完成初始化');
+assert.match(appSource, /window\.location\.href = link\.href/, '邮箱复制后未保留邮件客户端跳转');
 
 const notFound = html['404.html'];
 const homeLink = notFound.match(/<a[^>]*class="contact-link"[^>]*>/)[0];
