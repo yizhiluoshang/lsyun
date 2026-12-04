@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Changed
+- Service Worker 缓存版本升级至 `lsyun-shell-v38`；脚本按职责拆分为场景引擎、邮箱、访问计数与离线状态四个 ES Module；SW 缓存增加条目上限与超额淘汰；首页深色 WebP 分享封面补齐图片类型标注；EdgeOne 响应头补充 COOP 与 CORP 跨源隔离；新增 jsdom DOM 行为测试并复核邮箱 Base64 还原。
 - Service Worker 缓存版本升级至 `lsyun-shell-v37`；触摸移动事件补齐空目标判空，SW 外壳资源改为逐个容错缓存，清理未使用的主题变量，404 页面补齐邮箱反馈无障碍状态节点。
 - Service Worker 缓存版本升级至 `lsyun-shell-v36`；减弱动画回调改为实例方法并在销毁时解绑，页面恢复可见前判空 RAF 防止双循环，计数器降级回调与定时器统一收口，CPU 核心数与设备内存增加数值范围兜底，触摸起始事件增加空目标保护，画布上下文不可用时写入降级标记，渐变缓存增加容量上限与 LRU 淘汰，404 字体资源改为 preload，CI 启用 npm 依赖缓存。
 - Service Worker 缓存版本升级至 `lsyun-shell-v35`；合并鼠标与触摸重复点击事件，按设备硬件资源分级粒子数量，补强画布尺寸保护、移动端安全区间距、计数监听收口与 PWA 深色截图。
@@ -57,4 +58,3 @@
 ### Added
 - 水墨粒子个人主页、明暗主题、移动端适配与触控交互。
 - PWA 清单、离线 Service Worker、404 兜底页与 SEO 结构化数据。
-- GitHub Pages 与 EdgeOne 静态托管部署配置。

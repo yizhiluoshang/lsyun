@@ -44,7 +44,11 @@ npm run license:check  # 依赖许可证校验
 
 - `index.html`：页面结构、SEO 元信息、无障碍入口、邮箱联系入口与结构化数据
 - `404.html`：离线与路由未命中时的错误页
-- `app.js`：水墨粒子场景动画、主题色适配、访问量计数、邮箱复制与 Service Worker 注册
+- `app.js`：入口模块，组装场景引擎、邮箱交互、访问计数与离线状态并注册 Service Worker
+- `js/scene-engine.js`：水墨粒子场景动画、主题色适配、资源分级与事件销毁收口
+- `js/email.js`：邮箱 Base64 还原、剪贴板复制降级与复制反馈、邮件跳转守卫
+- `js/visit-counter.js`：访问量计数监听、降级隐藏与定时器收口
+- `js/offline.js`：离线状态提示与网络恢复监听
 - `styles.css`：水墨主题、深色模式、移动端适配、焦点可见性、跳过链接与按钮样式
 - `manifest.webmanifest`：PWA 安装清单、`share_target`、快捷方式与安装截图
 - `sw.js`：首页静态资源离线缓存；HTML 优先网络更新，静态资源采用缓存与后台更新结合；离线根路径回首页，其他未命中路径回 404 页，资源失败返回 503 兜底响应
@@ -61,6 +65,7 @@ npm run license:check  # 依赖许可证校验
 - `scripts/check-licenses.mjs`：检查开发依赖许可证是否在允许清单内
 - `scripts/smoke.mjs`：本地静态站点冒烟测试，覆盖首页、404、Manifest、SW 与封面资源
 - `test/static-site.test.mjs`：静态站点资源、SEO、manifest、CSP、无障碍与运行时交互断言
+- `test/dom-behavior.test.mjs`：jsdom 加载首页，校验邮箱还原、画布与模块脚本标记
 - `.github/workflows/verify.yml`：推送和 PR 时执行语法、Lint、资源校验、测试、预算、冒烟测试与依赖审计
 - `LICENSE`：版权许可（保留全部权利）
 - `CHANGELOG.md`：版本变更记录
@@ -69,7 +74,7 @@ npm run license:check  # 依赖许可证校验
 ## 发布维护要点
 
 1. 修改 `index.html`、`404.html`、`styles.css`、`app.js` 时，同步更新 HTML 中的资源版本号。
-2. 更新 `sw.js` 时提升 `CACHE_NAME`，确保旧缓存被清理；当前缓存名为 `lsyun-shell-v37`。
+2. 更新 `sw.js` 时提升 `CACHE_NAME`，确保旧缓存被清理；当前缓存名为 `lsyun-shell-v38`。
 3. 在 EdgeOne / Pages 后台确认 `http://`、裸域名和 `www` 域名都能按预期跳转到正式 HTTPS 地址，并确认强制 HTTPS 已开启。
 4. PWA 图标位于根目录：`apple-touch-icon.png`、`icon-192.png`、`icon-512.png`；Manifest 提供宽屏主页截图。
 5. 访问量计数依赖第三方 Vercount 脚本；脚本加载失败、中断或 3 秒后仍未写入数值时，页面会隐藏计数区域；若脚本稍后成功写入真实数值，计数区域会自动重新显示。SRI 完整性校验取决于第三方脚本是否允许跨域读取响应；当前保持失败降级策略，不强行破坏计数加载。
