@@ -597,6 +597,8 @@ class SceneEngine {
 
     this.rafId = null;
     this.resizeTimer = 0;
+    this.renderErrors = 0;
+    this.lowResource = false;
 
     this.onResize = this.onResize.bind(this);
     this.onMouseMove = this.onMouseMove.bind(this);
@@ -668,8 +670,8 @@ class SceneEngine {
     const memory = Number.isFinite(navigator.deviceMemory) && navigator.deviceMemory > 0
       ? navigator.deviceMemory
       : 4;
-    const lowResource = cores <= 2 || memory <= 2;
-    if (lowResource) return CONFIG.particleCounts.small;
+    this.lowResource = cores <= 2 || memory <= 2;
+    if (this.lowResource) return CONFIG.particleCounts.small;
     if (width < 480 || area < 400000) return CONFIG.particleCounts.small;
     if (width < 768 || area < 700000) return CONFIG.particleCounts.medium;
     if (width < 1200) return CONFIG.particleCounts.large;
@@ -677,8 +679,10 @@ class SceneEngine {
   }
 
   initScene() {
-    this.mountains = Array.from({ length: 5 }, () => new Mountain(this));
-    this.glowLayers = Array.from({ length: 7 }, () => new GlowLayer(this));
+    const mountainCount = this.lowResource ? 3 : 5;
+    const glowCount = this.lowResource ? 4 : 7;
+    this.mountains = Array.from({ length: mountainCount }, () => new Mountain(this));
+    this.glowLayers = Array.from({ length: glowCount }, () => new GlowLayer(this));
   }
 
   bindEvents() {
@@ -764,6 +768,11 @@ class SceneEngine {
     this.addSplash(touch.clientX - rect.left, touch.clientY - rect.top, 'touch');
   }
 
+  markContextUnavailable() {
+    this.ink.dataset.unavailable = 'true';
+    this.background.dataset.unavailable = 'true';
+  }
+
   loop(time) {
     try {
       this.bgCtx.clearRect(0, 0, this.background.width, this.background.height);
@@ -795,8 +804,16 @@ class SceneEngine {
         if (!this.splashes[i].update()) this.splashes.splice(i, 1);
         else this.splashes[i].draw(this.inkCtx);
       }
+
+      this.renderErrors = 0;
     } catch (error) {
+      this.renderErrors += 1;
       console.error('Scene render error:', error);
+      if (this.renderErrors >= 3) {
+        this.stop();
+        this.markContextUnavailable();
+        return;
+      }
     }
 
     this.rafId = window.requestAnimationFrame((nextTime) => this.loop(nextTime));
@@ -820,6 +837,7 @@ class SceneEngine {
 
   destroy() {
     this.stop();
+    TextParticleField.sizeGradientCache.clear();
     window.removeEventListener('resize', this.onResize);
     window.removeEventListener('blur', this.onWindowBlur);
     document.removeEventListener('visibilitychange', this.onVisibilityChange);
