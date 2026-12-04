@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lsyun-shell-v24';
+const CACHE_NAME = 'lsyun-shell-v25';
 const APP_SHELL = [
   './',
   './index.html',
@@ -11,8 +11,12 @@ const APP_SHELL = [
   './apple-touch-icon.png',
   './icon-192.png',
   './icon-512.png',
+  './icon-192.webp',
+  './icon-512.webp',
   './favicon.ico',
   './og-cover.jpg',
+  './og-cover.webp',
+  './og-cover.avif',
   './assets/favicon.svg',
   './mashan-subset.ttf'
 ];

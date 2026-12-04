@@ -250,6 +250,25 @@ a:focus-visible,
   display: none;
 }
 
+.offline-status {
+  position: fixed;
+  bottom: max(92px, calc(env(safe-area-inset-bottom) + 92px));
+  left: 0;
+  width: 100%;
+  z-index: 3;
+  margin: 0;
+  text-align: center;
+  font-size: 0.9rem;
+  letter-spacing: 1px;
+  color: var(--muted-ink);
+}
+
+@media (max-width: 768px) {
+  .offline-status {
+    bottom: max(112px, calc(env(safe-area-inset-bottom) + 112px));
+  }
+}
+
 @keyframes ink-fill {
   0% {
     clip-path: inset(0 100% 0 0);
