@@ -15,7 +15,6 @@
     "check:css": "node scripts/check-css.mjs",
     "check:release": "node scripts/check-release.mjs",
     "verify:assets": "node scripts/verify-assets.mjs",
-    "budget": "node scripts/budget.mjs",
     "cwv:budget": "node scripts/cwv-budget.mjs",
     "license:check": "node scripts/check-licenses.mjs",
     "smoke": "node scripts/smoke.mjs",
