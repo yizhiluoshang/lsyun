@@ -831,6 +831,20 @@ function initServiceWorker() {
   });
 }
 
+function initOfflineStatus() {
+  const banner = byId('offline-status');
+  if (!banner) return;
+
+  const setOffline = (offline) => {
+    banner.hidden = !offline;
+    banner.textContent = offline ? '当前离线，正在显示已缓存的页面内容' : '';
+  };
+
+  setOffline(typeof navigator.onLine === 'boolean' && !navigator.onLine);
+  window.addEventListener('online', () => setOffline(false));
+  window.addEventListener('offline', () => setOffline(true));
+}
+
 function copyEmailFallback(email) {
   const textarea = document.createElement('textarea');
   textarea.value = email;
@@ -927,5 +941,6 @@ document.querySelectorAll('.ink-text').forEach((element) => {
 initVisitCounter();
 initScene();
 initServiceWorker();
+initOfflineStatus();
 initEmailCopy();
 initCopyGuard(byId('contactLink'));
