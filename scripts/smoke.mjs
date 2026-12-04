@@ -61,7 +61,7 @@ if (!/name="robots" content="noindex,follow"/.test(notFound)) failures.push('404
 if (!manifest.share_target) failures.push('Manifest 缺少 share_target');
 if (!manifest.shortcuts?.length) failures.push('Manifest 缺少快捷方式');
 if (!manifest.screenshots?.length) failures.push('Manifest 缺少截图');
-if (!/lsyun-shell-v29/.test(sw)) failures.push('SW 缓存版本不正确');
+if (!/lsyun-shell-v30/.test(sw)) failures.push('SW 缓存版本不正确');
 
 const imageFiles = [
   'og-cover-dark.webp',
