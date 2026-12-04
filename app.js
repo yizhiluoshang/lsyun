@@ -222,10 +222,12 @@ class Ripple {
 }
 
 class SplashParticle {
-  constructor(engine, x, y, angle, velocity, rise) {
+  constructor(engine, x, y, rise) {
     this.engine = engine;
     this.x = x;
     this.y = y;
+    const angle = Math.random() * Math.PI * 2;
+    const velocity = rise ? 0 : 3.2 + Math.random() * 5.2;
     this.speedX = rise ? (Math.random() - 0.5) * 1.5 : Math.cos(angle) * velocity;
     this.speedY = rise ? -(1.8 + Math.random() * 2.2) : Math.sin(angle) * velocity;
     this.opacity = rise ? 0.6 + Math.random() * 0.35 : Math.random() * 0.75 + 0.32;
@@ -407,13 +409,11 @@ class Splash {
     }
 
     for (let i = 0; i < 38; i += 1) {
-      const angle = Math.random() * Math.PI * 2;
-      const velocity = 3.2 + Math.random() * 5.2;
-      this.particles.push(new SplashParticle(this.engine, this.x, this.y, angle, velocity, false));
+      this.particles.push(new SplashParticle(this.engine, this.x, this.y, false));
     }
 
     for (let i = 0; i < 6; i += 1) {
-      this.particles.push(new SplashParticle(this.engine, this.x, this.y, 0, 0, true));
+      this.particles.push(new SplashParticle(this.engine, this.x, this.y, true));
     }
   }
 
@@ -576,8 +576,6 @@ class SceneEngine {
     this.particles = [];
 
     this.pointer = {
-      x: 0,
-      y: 0,
       lastX: 0,
       lastY: 0,
       lastTime: 0,
@@ -638,7 +636,6 @@ class SceneEngine {
   }
 
   initScene() {
-    this.particles = Array.from({ length: this.particleCount() }, () => new AmbientParticle(this));
     this.mountains = Array.from({ length: 5 }, () => new Mountain(this));
     this.glowLayers = Array.from({ length: 7 }, () => new GlowLayer(this));
   }
@@ -662,8 +659,6 @@ class SceneEngine {
       this.pointer.lastTime = now;
     }
 
-    this.pointer.x = x;
-    this.pointer.y = y;
     this.pointer.lastX = x;
     this.pointer.lastY = y;
   }
