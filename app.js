@@ -843,7 +843,7 @@ function copyEmailFallback(email) {
   textarea.focus();
   textarea.select();
 
-  let copied = false;
+  let copied;
   try {
     copied = document.execCommand('copy');
   } catch {
@@ -889,7 +889,7 @@ function initEmailCopy() {
   link.addEventListener('click', async (event) => {
     event.preventDefault();
 
-    let copied = false;
+    let copied;
     try {
       if (!navigator.clipboard || !navigator.clipboard.writeText) {
         throw new Error('Clipboard API unavailable');
