@@ -45,7 +45,7 @@ assert.match(index, /"name": "一只落殇"/, '结构化数据中的作者名称
 // 3. manifest 字段、图标与 EdgeOne 响应头一致
 const manifest = JSON.parse(read('manifest.webmanifest'));
 const edgeone = JSON.parse(read('edgeone.json'));
-const requiredManifestKeys = ['id', 'name', 'short_name', 'description', 'start_url', 'display', 'icons'];
+const requiredManifestKeys = ['id', 'name', 'short_name', 'description', 'start_url', 'display', 'icons', 'share_target'];
 for (const key of requiredManifestKeys) {
   assert.ok(Object.prototype.hasOwnProperty.call(manifest, key), `manifest 缺少字段：${key}`);
 }
@@ -54,6 +54,14 @@ for (const icon of manifest.icons) {
 }
 assert.equal(manifest.dir, 'ltr', 'Manifest 缺少文字方向配置');
 assert.equal(manifest.orientation, 'portrait-primary', 'Manifest 缺少屏幕方向配置');
+assert.equal(manifest.share_target.action, './', 'PWA 分享入口路径不正确');
+assert.equal(manifest.share_target.method, 'GET', 'PWA 分享入口方法不正确');
+assert.deepEqual(manifest.share_target.params, { title: 'title', text: 'text', url: 'url' }, 'PWA 分享参数不完整');
+
+const optimizedImages = ['og-cover.webp', 'og-cover.avif', 'icon-192.webp', 'icon-512.webp'];
+for (const file of optimizedImages) {
+  assert.ok(fs.existsSync(path.join(root, file)), `缺少优化图片：${file}`);
+}
 
 // 4. Service Worker 外壳资源必须存在，缓存名唯一且已升级
 const swSource = read('sw.js');
@@ -66,9 +74,15 @@ for (const icon of manifest.icons) {
 }
 assert.ok(shell.includes('robots.txt'), 'SW 外壳未缓存 robots.txt');
 assert.ok(shell.includes('sitemap.xml'), 'SW 外壳未缓存 sitemap.xml');
+for (const file of optimizedImages) {
+  assert.ok(shell.includes(file), `SW 外壳未缓存优化图片：${file}`);
+}
+assert.match(swSource, /caches\.delete\(key\)/, 'SW 激活时未清理旧缓存');
+assert.match(swSource, /caches\.match\(fallback\)/, '离线导航缺少页面兜底缓存');
+assert.match(swSource, /cacheResponse\(request, response\)/, '静态资源缺少后台更新缓存');
 const cacheName = swSource.match(/const CACHE_NAME = '([^']+)'/)[1];
 assert.match(cacheName, /^lsyun-shell-v\d+$/, '缓存名命名不符合版本规范');
-assert.equal(cacheName, 'lsyun-shell-v24', 'SW 缓存版本未随本次改动升级');
+assert.equal(cacheName, 'lsyun-shell-v25', 'SW 缓存版本未随本次改动升级');
 
 // 5. CSP 与第三方计数域名保持一致；meta 不承载浏览器忽略的 frame-ancestors
 const csp = index.match(/Content-Security-Policy" content="([^"]+)"/)[1];
@@ -94,6 +108,10 @@ assert.match(appSource, /navigator\.clipboard\.writeText/, '邮箱复制缺少 C
 assert.match(appSource, /document\.execCommand\('copy'\)/, '邮箱复制缺少旧浏览器降级方案');
 assert.match(appSource, /initEmailCopy\(\)/, '邮箱复制交互未完成初始化');
 assert.match(appSource, /window\.location\.href = link\.href/, '邮箱复制后未保留邮件客户端跳转');
+assert.match(index, /id="offline-status"/, '页面缺少离线状态提示元素');
+assert.match(appSource, /initOfflineStatus\(\)/, '离线状态提示未完成初始化');
+assert.match(appSource, /addEventListener\('online'/, '离线提示未监听网络恢复事件');
+assert.match(appSource, /addEventListener\('offline'/, '离线提示未监听断网事件');
 assert.match(index, /name="twitter:image:alt"/, 'Twitter 分享图片缺少替代文本');
 
 const notFound = html['404.html'];
