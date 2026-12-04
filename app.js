@@ -292,10 +292,11 @@ class TextParticleField {
     return particles;
   }
 
-  constructor(x, y, rgb) {
+  constructor(x, y, engine) {
+    this.engine = engine;
     this.x = x;
     this.y = y;
-    this.rgb = rgb;
+    this.rgb = engine.rgb;
     this.particles = [];
     this.age = 0;
     this.maxAge = 85;
@@ -350,7 +351,6 @@ class TextParticleField {
     const progress = this.age / this.maxAge;
     const fade = progress > 0.72 ? 1 - (progress - 0.72) / 0.28 : 1;
 
-    ctx.save();
     this.particles.forEach((particle) => {
       const particleOpacity = particle.opacity * fade;
       if (particleOpacity < 0.01) return;
@@ -366,7 +366,8 @@ class TextParticleField {
         TextParticleField.sizeGradientCache.set(gradientKey, gradient);
       }
 
-      ctx.setTransform(1, 0, 0, 1, particle.x, particle.y);
+      ctx.save();
+      ctx.translate(particle.x, particle.y);
       ctx.rotate(particle.rotation);
       ctx.globalAlpha = particleOpacity;
       ctx.fillStyle = gradient;
@@ -376,8 +377,8 @@ class TextParticleField {
         particle.size * 4.2,
         particle.size * 4.2,
       );
+      ctx.restore();
     });
-    ctx.restore();
   }
 
   isDone() {
@@ -392,7 +393,7 @@ class Splash {
     this.y = y;
     this.ripples = [];
     this.particles = [];
-    this.textField = new TextParticleField(x, y, engine.rgb);
+    this.textField = new TextParticleField(x, y, engine);
     this.createSplash();
   }
 
