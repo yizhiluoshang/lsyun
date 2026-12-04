@@ -37,6 +37,9 @@ function initVisitCounter() {
     if (container) container.classList.remove('is-unavailable');
   };
 
+  const onScriptError = () => markUnavailable();
+  const onScriptAbort = () => markUnavailable();
+
   const teardown = () => {
     if (tornDown) return;
     tornDown = true;
@@ -45,11 +48,15 @@ function initVisitCounter() {
     window.clearTimeout(fallbackTimer);
     timers.forEach((timer) => window.clearTimeout(timer));
     timers = [];
+    if (countScript) {
+      countScript.removeEventListener('error', onScriptError);
+      countScript.removeEventListener('abort', onScriptAbort);
+    }
   };
 
   if (countScript) {
-    countScript.addEventListener('error', markUnavailable, { once: true });
-    countScript.addEventListener('abort', markUnavailable, { once: true });
+    countScript.addEventListener('error', onScriptError, { once: true });
+    countScript.addEventListener('abort', onScriptAbort, { once: true });
   } else {
     markUnavailable();
   }

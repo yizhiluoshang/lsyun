@@ -32,8 +32,9 @@ const applyMotionPreference = () => {
     }
   });
 };
+const onMotionPreferenceChange = () => applyMotionPreference();
 applyMotionPreference();
-motionQuery.addEventListener('change', applyMotionPreference);
+motionQuery.addEventListener('change', onMotionPreferenceChange);
 
 initVisitCounter();
 sceneEngine = createScene();
@@ -44,5 +45,6 @@ initCopyGuard(document.getElementById('contactLink'));
 openEmailShortcutIfRequested();
 
 window.addEventListener('pagehide', () => {
+  motionQuery.removeEventListener('change', onMotionPreferenceChange);
   if (sceneEngine) sceneEngine.destroy();
 });
