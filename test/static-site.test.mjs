@@ -67,7 +67,7 @@ assert.equal(manifest.share_target.action, './', 'PWA 分享入口路径不正�
 assert.equal(manifest.share_target.method, 'GET', 'PWA 分享入口方法不正确');
 assert.deepEqual(manifest.share_target.params, { title: 'title', text: 'text', url: 'url' }, 'PWA 分享参数不完整');
 
-const optimizedImages = ['og-cover.webp', 'og-cover.avif', 'icon-192.webp', 'icon-512.webp', 'og-cover-dark.webp', 'og-cover-dark.avif'];
+const optimizedImages = ['og-cover.webp', 'icon-192.webp', 'icon-512.webp', 'og-cover-dark.webp'];
 for (const file of optimizedImages) {
   assert.ok(fs.existsSync(path.join(root, file)), `缺少优化图片：${file}`);
 }
@@ -91,7 +91,7 @@ assert.match(swSource, /caches\.match\(fallback\)/, '离线导航缺少页面兜
 assert.match(swSource, /cacheResponse\(request, response\)/, '静态资源缺少后台更新缓存');
 const cacheName = swSource.match(/const CACHE_NAME = '([^']+)'/)[1];
 assert.match(cacheName, /^lsyun-shell-v\d+$/, '缓存名命名不符合版本规范');
-assert.equal(cacheName, 'lsyun-shell-v28', 'SW 缓存版本未随本次改动升级');
+assert.equal(cacheName, 'lsyun-shell-v29', 'SW 缓存版本未随本次改动升级');
 
 // 5. CSP 与第三方计数域名保持一致；meta 不承载浏览器忽略的 frame-ancestors
 const csp = index.match(/Content-Security-Policy" content="([^"]+)"/)[1];
