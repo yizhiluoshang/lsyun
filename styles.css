@@ -42,9 +42,6 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-brush);
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
 }
 
 ::selection {
@@ -160,8 +157,6 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
-  user-select: none;
-  -webkit-user-select: none;
 }
 
 .ink-text::before {
@@ -186,9 +181,6 @@ body {
 
 .contact-link,
 .record-text {
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
   outline: none;
 }
 
