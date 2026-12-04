@@ -718,9 +718,10 @@ class SceneEngine {
   onTouchMove(event) {
     if (!(event.target instanceof Element)) return;
     if (event.target.closest('a, button')) return;
+    const touch = event.touches && event.touches[0];
+    if (!touch) return;
     event.preventDefault();
     const rect = this.ink.getBoundingClientRect();
-    const touch = event.touches[0];
     this.updatePointer(touch.clientX - rect.left, touch.clientY - rect.top);
   }
 
