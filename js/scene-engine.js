@@ -797,7 +797,7 @@ class SceneEngine {
     const y = hasPointer
       ? event.clientY - canvasRect.top
       : controlRect.top - canvasRect.top + controlRect.height / 2;
-    this.addSplash(x, y, 'ui');
+    this.addSplash(x, y);
   }
 
   markContextUnavailable() {
