@@ -10,6 +10,13 @@ const html = Object.fromEntries(htmlFiles.map((file) => [file, read(file)]));
 const sitemap = read('sitemap.xml');
 assert.match(sitemap, /<lastmod>2026-12-04<\/lastmod>/, 'sitemap 最后修改日期未同步到最新页面改动');
 
+const entrySource = read('app.js');
+const engineSource = read('js/scene-engine.js');
+const emailSource = read('js/email.js');
+const counterSource = read('js/visit-counter.js');
+const offlineSource = read('js/offline.js');
+const allScriptSource = [entrySource, engineSource, emailSource, counterSource, offlineSource].join('\n');
+
 // 1. 本地引用资源必须存在（与 verify-assets.mjs 交叉复核）
 function localRef(ref) {
   if (!ref || /^(https?:|mailto:|tel:|data:|#|blob:)/.test(ref)) return null;
@@ -41,6 +48,7 @@ for (const selector of [
 }
 assert.match(index, /application\/ld\+json/, '缺少结构化数据');
 assert.match(index, /"name": "一只落殇"/, '结构化数据中的作者名称应保持为一只落殇');
+assert.match(index, /og:image:type" content="image\/webp"/, '深色 WebP 分享封面缺少图片类型标注');
 
 // 3. manifest 字段、图标与 EdgeOne 响应头一致
 const manifest = JSON.parse(read('manifest.webmanifest'));
@@ -90,9 +98,11 @@ assert.match(swSource, /caches\.delete\(key\)/, 'SW 激活时未清理旧缓存'
 assert.match(swSource, /caches\.match\(fallback\)/, '离线导航缺少页面兜底缓存');
 assert.match(swSource, /cacheResponse\(request, response\)/, '静态资源缺少后台更新缓存');
 assert.match(swSource, /Promise\.allSettled/, 'SW 外壳资源未逐个容错缓存');
+assert.match(swSource, /MAX_CACHE_ENTRIES/, 'SW 缓存缺少条目上限');
+assert.match(swSource, /trimCache/, 'SW 缓存缺少超额条目淘汰逻辑');
 const cacheName = swSource.match(/const CACHE_NAME = '([^']+)'/)[1];
 assert.match(cacheName, /^lsyun-shell-v\d+$/, '缓存名命名不符合版本规范');
-assert.equal(cacheName, 'lsyun-shell-v37', 'SW 缓存版本未随本次改动升级');
+assert.equal(cacheName, 'lsyun-shell-v38', 'SW 缓存版本未随本次改动升级');
 
 // 5. CSP 与第三方计数域名保持一致；meta 不承载浏览器忽略的 frame-ancestors
 const csp = index.match(/Content-Security-Policy" content="([^"]+)"/)[1];
@@ -107,6 +117,8 @@ const hasEdgeoneHeader = (key) => edgeoneHeaders.some((header) => header.key ===
 assert.ok(hasEdgeoneHeader('Referrer-Policy'), 'EdgeOne 缺少 Referrer-Policy 响应头');
 assert.ok(hasEdgeoneHeader('Permissions-Policy'), 'EdgeOne 缺少 Permissions-Policy 响应头');
 assert.ok(hasEdgeoneHeader('Cache-Control'), 'EdgeOne 缺少静态资源缓存策略');
+assert.ok(hasEdgeoneHeader('Cross-Origin-Opener-Policy'), 'EdgeOne 缺少跨源隔离 Opener 响应头');
+assert.ok(hasEdgeoneHeader('Cross-Origin-Resource-Policy'), 'EdgeOne 缺少跨源资源隔离响应头');
 
 // 6. 无障碍基础：画布隐藏、链接具备可访问名称
 assert.match(index, /<canvas[^>]*aria-hidden="true"/, 'canvas 缺少 aria-hidden');
@@ -115,29 +127,36 @@ assert.match(contactLink, /aria-label=/, '联系邮箱链接缺少 aria-label');
 assert.match(contactLink, /data-email-encoded="bHN5dW5AdmlwLnFxLmNvbQ=="/, '联系邮箱缺少编码后的邮箱数据属性');
 assert.match(index, /id="email-feedback"[^>]*aria-live="polite"/, '邮箱复制反馈缺少 aria-live 区域');
 
-const appSource = read('app.js');
-assert.match(appSource, /navigator\.clipboard\.writeText/, '邮箱复制缺少 Clipboard API 写入逻辑');
-assert.match(appSource, /document\.execCommand\('copy'\)/, '邮箱复制缺少旧浏览器降级方案');
-assert.match(appSource, /initEmailCopy\(\)/, '邮箱复制交互未完成初始化');
-assert.match(appSource, /window\.location\.href = link\.href/, '邮箱复制后未保留邮件客户端跳转');
-assert.match(appSource, /motionQuery\.addEventListener\('change', this\.onMotionChange\)/, '减弱动画回调未绑定到实例方法');
-assert.match(appSource, /motionQuery\.removeEventListener\('change', this\.onMotionChange\)/, 'destroy 未解绑减弱动画回调');
-assert.match(appSource, /navigator\.hardwareConcurrency/, '未根据设备硬件资源调整粒子数量');
-assert.match(appSource, /Number\.isFinite\(navigator\.hardwareConcurrency\)/, 'CPU 核心数缺少数值范围兜底');
-assert.match(appSource, /Number\.isFinite\(navigator\.deviceMemory\)/, '设备内存缺少数值范围兜底');
-assert.match(appSource, /!this\.rafId/, '页面恢复可见时未判空 RAF，存在双循环风险');
-assert.match(appSource, /const touch = event\.touches && event\.touches\[0\];[\s\S]*if \(!touch\) return;/, '触摸起始事件缺少空目标兜底');
-assert.match(appSource, /dataset\.unavailable = 'true'/, '画布上下文不可用时缺少降级标记');
-assert.match(appSource, /onTouchMove[\s\S]*const touch = event\.touches && event\.touches\[0\];[\s\S]*if \(!touch\) return;/, '触摸移动事件缺少空目标兜底');
-assert.match(appSource, /maxEntries/, '渐变缓存缺少容量上限');
-assert.match(appSource, /lastPointerSource/, '鼠标与触摸重复触发时未做事件去重');
+assert.match(emailSource, /navigator\.clipboard\.writeText/, '邮箱复制缺少 Clipboard API 写入逻辑');
+assert.match(emailSource, /document\.execCommand\('copy'\)/, '邮箱复制缺少旧浏览器降级方案');
+assert.match(emailSource, /initEmailCopy\(\)/, '邮箱复制交互未完成初始化');
+assert.match(emailSource, /window\.location\.href = link\.href/, '邮箱复制后未保留邮件客户端跳转');
+assert.match(engineSource, /motionQuery\.addEventListener\('change', this\.onMotionChange\)/, '减弱动画回调未绑定到实例方法');
+assert.match(engineSource, /motionQuery\.removeEventListener\('change', this\.onMotionChange\)/, 'destroy 未解绑减弱动画回调');
+assert.match(engineSource, /navigator\.hardwareConcurrency/, '未根据设备硬件资源调整粒子数量');
+assert.match(engineSource, /Number\.isFinite\(navigator\.hardwareConcurrency\)/, 'CPU 核心数缺少数值范围兜底');
+assert.match(engineSource, /Number\.isFinite\(navigator\.deviceMemory\)/, '设备内存缺少数值范围兜底');
+assert.match(engineSource, /!this\.rafId/, '页面恢复可见时未判空 RAF，存在双循环风险');
+assert.match(engineSource, /const touch = event\.touches && event\.touches\[0\];[\s\S]*if \(!touch\) return;/, '触摸起始事件缺少空目标兜底');
+assert.match(engineSource, /dataset\.unavailable = 'true'/, '画布上下文不可用时缺少降级标记');
+assert.match(engineSource, /onTouchMove[\s\S]*const touch = event\.touches && event\.touches\[0\];[\s\S]*if \(!touch\) return;/, '触摸移动事件缺少空目标兜底');
+assert.match(engineSource, /maxEntries/, '渐变缓存缺少容量上限');
+assert.match(engineSource, /lastPointerSource/, '鼠标与触摸重复触发时未做事件去重');
 const cssSource = read('styles.css');
 assert.match(cssSource, /env\(safe-area-inset-bottom\)/, '移动端底部安全区样式未纳入样式表');
 assert.match(index, /id="offline-status"/, '页面缺少离线状态提示元素');
-assert.match(appSource, /initOfflineStatus\(\)/, '离线状态提示未完成初始化');
-assert.match(appSource, /addEventListener\('online'/, '离线提示未监听网络恢复事件');
-assert.match(appSource, /addEventListener\('offline'/, '离线提示未监听断网事件');
+assert.match(offlineSource, /initOfflineStatus\(\)/, '离线状态提示未完成初始化');
+assert.match(offlineSource, /addEventListener\('online'/, '离线提示未监听网络恢复事件');
+assert.match(offlineSource, /addEventListener\('offline'/, '离线提示未监听断网事件');
 assert.match(index, /name="twitter:image:alt"/, 'Twitter 分享图片缺少替代文本');
+
+// 7. 模块拆分：入口正确引用场景、邮箱、计数与离线模块
+const moduleImports = [...entrySource.matchAll(/from '\.\/js\/([^']+)'/g)].map((match) => match[1]);
+for (const moduleFile of ['scene-engine.js', 'email.js', 'visit-counter.js', 'offline.js']) {
+  assert.ok(moduleImports.includes(moduleFile), `入口未引用模块：${moduleFile}`);
+}
+assert.match(entrySource, /createScene\(\)/, '入口未初始化场景引擎');
+assert.match(counterSource, /initVisitCounter\(\)/, '访问计数模块缺少初始化入口');
 
 const notFound = html['404.html'];
 const notFoundCsp = notFound.match(/Content-Security-Policy" content="([^"]+)"/)[1];
@@ -161,6 +180,6 @@ for (const canvas of [...notFound.matchAll(/<canvas[^>]*>/g)].map((match) => mat
 }
 assert.match(notFound, /id="offline-status"/, '404 页面缺少离线状态提示区域');
 assert.match(notFound, /id="email-feedback"[^>]*aria-live="polite"/, '404 页面缺少邮箱反馈无障碍区域');
-assert.match(notFound, /app\.js\?v=20261204-15/, '404 页面未加载首页动画脚本');
+assert.match(notFound, /app\.js\?v=20261204-16/, '404 页面未加载首页动画脚本');
 
 console.log('test: 全部静态站点校验通过');
