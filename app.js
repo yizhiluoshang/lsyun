@@ -22,9 +22,12 @@ function initServiceWorker() {
   });
 }
 
-document.querySelectorAll('.ink-text').forEach((element) => {
-  element.style.animationDelay = `${Math.random() * 0.5}s`;
-});
+const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+if (!motionQuery.matches) {
+  document.querySelectorAll('.ink-text').forEach((element) => {
+    element.style.animationDelay = `${Math.random() * 0.5}s`;
+  });
+}
 
 initVisitCounter();
 sceneEngine = createScene();

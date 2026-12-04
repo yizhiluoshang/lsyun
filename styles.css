@@ -224,7 +224,7 @@ a:focus-visible,
   left: 50%;
   width: 300%;
   height: 300%;
-  background: linear-gradient(135deg, #333 0%, #000 100%);
+  background: var(--ink);
   transform: translate(-50%, -50%) rotate(45deg) scale(0);
   transition: transform 0.5s ease, opacity 0.5s ease;
   z-index: 0;
@@ -238,7 +238,7 @@ a:focus-visible,
   }
 
   .contact-link:hover span {
-    color: #fff;
+    color: var(--paper);
   }
 }
 
@@ -248,7 +248,7 @@ a:focus-visible,
 }
 
 .contact-link:active span {
-  color: #fff;
+  color: var(--paper);
 }
 
 .contact-link:focus::before,

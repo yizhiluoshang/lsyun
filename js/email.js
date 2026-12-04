@@ -8,6 +8,8 @@ function decodeEmail() {
   return new TextDecoder().decode(bytes);
 }
 
+const EMAIL = decodeEmail();
+
 function copyEmailFallback(email) {
   const textarea = document.createElement('textarea');
   textarea.value = email;
@@ -35,7 +37,7 @@ function initEmailCopy() {
   const link = byId('contactLink');
   if (!link) return;
 
-  const email = decodeEmail();
+  const email = EMAIL;
   const feedback = byId('email-feedback');
   const label = link.querySelector('.ink-text');
   const idleText = label ? label.dataset.text || label.textContent.trim() : '';
@@ -86,12 +88,13 @@ function initEmailCopy() {
     showState(copied);
     window.location.href = link.href;
   });
+
+  window.addEventListener('pagehide', () => window.clearTimeout(resetTimer), { once: true });
 }
 
 function openEmailShortcutIfRequested() {
-  const email = decodeEmail();
   const action = new URLSearchParams(window.location.search).get('action');
-  if (action === 'email') window.location.href = `mailto:${email}`;
+  if (action === 'email') window.location.href = `mailto:${EMAIL}`;
 }
 
 function initCopyGuard(contactLink) {

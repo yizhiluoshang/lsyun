@@ -9,7 +9,7 @@
   },
   "scripts": {
     "check": "node --check app.js",
-    "lint": "eslint app.js",
+    "lint": "eslint app.js js/**/*.js",
     "check:html": "node scripts/check-html.mjs",
     "check:links": "node scripts/check-links.mjs",
     "check:css": "node scripts/check-css.mjs",
