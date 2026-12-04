@@ -11,8 +11,13 @@ const CONFIG = {
   },
 };
 
-const EMAIL_ADDRESS = 'lsyun@vip.qq.com';
+const EMAIL_ENCODED = 'bHN5dW5AdmlwLnFxLmNvbQ==';
 const byId = (id) => document.getElementById(id);
+
+function decodeEmail() {
+  const bytes = Uint8Array.from(atob(EMAIL_ENCODED), (character) => character.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
 
 function parseRgb(color) {
   const value = (color || '').trim();
@@ -555,8 +560,14 @@ class SceneEngine {
     this.contextReady = true;
     this.cache = new GradientCache();
     this.themeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    this.motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     this.readTheme();
-    this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.reducedMotion = this.motionQuery.matches;
+    this.motionQuery.addEventListener('change', (event) => {
+      this.reducedMotion = event.matches;
+      if (this.reducedMotion) this.renderStatic();
+      else this.start();
+    });
 
     this.trails = [];
     this.splashes = [];
@@ -872,10 +883,14 @@ function initEmailCopy() {
   const link = byId('contactLink');
   if (!link) return;
 
-  const email = link.dataset.email || EMAIL_ADDRESS;
+  const email = decodeEmail();
+  const feedback = byId('email-feedback');
   const label = link.querySelector('.ink-text');
   const idleText = label ? label.dataset.text || label.textContent.trim() : '';
   let resetTimer = 0;
+
+  link.href = `mailto:${email}`;
+  link.setAttribute('aria-label', `联系邮箱：${email}`);
 
   const reset = () => {
     window.clearTimeout(resetTimer);
@@ -885,6 +900,7 @@ function initEmailCopy() {
       label.textContent = idleText;
     }
     link.setAttribute('aria-label', `联系邮箱：${email}`);
+    if (feedback) feedback.textContent = '';
   };
 
   const showState = (copied) => {
@@ -896,6 +912,7 @@ function initEmailCopy() {
       label.textContent = text;
     }
     link.setAttribute('aria-label', copied ? `邮箱已复制：${email}` : `邮箱复制失败：${email}`);
+    if (feedback) feedback.textContent = copied ? '邮箱地址已复制' : '邮箱地址复制失败';
     window.clearTimeout(resetTimer);
     resetTimer = window.setTimeout(reset, 2000);
   };
@@ -917,6 +934,48 @@ function initEmailCopy() {
     showState(copied);
     window.location.href = link.href;
   });
+}
+
+function initShareButton() {
+  const shareButton = byId('shareButton');
+  if (!shareButton || !navigator.share) return;
+
+  shareButton.hidden = false;
+  shareButton.addEventListener('click', async () => {
+    try {
+      await navigator.share({
+        title: document.title,
+        url: window.location.href,
+      });
+    } catch {
+      // 用户取消分享或浏览器拒绝分享时，保持页面停留在当前主页。
+    }
+  });
+}
+
+function initInstallPrompt() {
+  const installButton = byId('installButton');
+  if (!installButton) return;
+
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredPrompt = event;
+    installButton.hidden = false;
+  });
+
+  installButton.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    await deferredPrompt.prompt();
+    deferredPrompt = null;
+    installButton.hidden = true;
+  });
+}
+
+function openEmailShortcutIfRequested() {
+  const email = decodeEmail();
+  const action = new URLSearchParams(window.location.search).get('action');
+  if (action === 'email') window.location.href = `mailto:${email}`;
 }
 
 function initCopyGuard(contactLink) {
@@ -943,4 +1002,7 @@ initScene();
 initServiceWorker();
 initOfflineStatus();
 initEmailCopy();
+initShareButton();
+initInstallPrompt();
 initCopyGuard(byId('contactLink'));
+openEmailShortcutIfRequested();
