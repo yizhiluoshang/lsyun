@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Changed
+- Service Worker 缓存版本升级至 `lsyun-shell-v49`；联系邮箱按钮单击直接触发水墨粒子特效，不再依赖长按触发。
 - Service Worker 缓存版本升级至 `lsyun-shell-v48`；移除邮箱复制后的文字反馈提示，保留复制动作、邮件客户端跳转与按钮状态样式。
 - Service Worker 缓存版本升级至 `lsyun-shell-v47`；邮箱复制成功提示统一为“复制成功”，保留复制动作、邮件客户端跳转与失败反馈。
 - Service Worker 缓存版本升级至 `lsyun-shell-v46`；离线导航兜底复用已解析的请求 URL，避免重复构造；离线状态监听在卸载时完整解绑页面隐藏回调。完成最终全量审计：脚本、样式、PWA 清单、SW 外壳、CSP 与响应头配置一致，无残留调试输出与未使用模块。
