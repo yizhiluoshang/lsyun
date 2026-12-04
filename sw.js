@@ -1,10 +1,15 @@
-const CACHE_NAME = 'lsyun-shell-v37';
+const CACHE_NAME = 'lsyun-shell-v38';
+const MAX_CACHE_ENTRIES = 64;
 const APP_SHELL = [
   './',
   './index.html',
   './404.html',
   './styles.css',
   './app.js',
+  './js/scene-engine.js',
+  './js/email.js',
+  './js/visit-counter.js',
+  './js/offline.js',
   './manifest.webmanifest',
   './robots.txt',
   './sitemap.xml',
@@ -47,10 +52,21 @@ function isCacheable(response) {
   return response.ok && response.status !== 404 && response.status !== 500;
 }
 
+async function trimCache(cache) {
+  const keys = await cache.keys();
+  if (keys.length <= MAX_CACHE_ENTRIES) return;
+  const excess = keys.slice(0, keys.length - MAX_CACHE_ENTRIES);
+  await Promise.all(excess.map((request) => cache.delete(request)));
+}
+
 function cacheResponse(request, response) {
   if (!isCacheable(response)) return;
   const copy = response.clone();
-  caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+  caches.open(CACHE_NAME)
+    .then(async (cache) => {
+      await cache.put(request, copy);
+      await trimCache(cache);
+    });
 }
 
 self.addEventListener('fetch', (event) => {
