@@ -14,18 +14,25 @@ const CONFIG = {
 
 const byId = (id) => document.getElementById(id);
 
+function clampChannel(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return 0;
+  return Math.min(255, Math.max(0, Math.round(number)));
+}
+
 function parseRgb(color) {
   const value = (color || '').trim();
   if (value.startsWith('#')) {
     const hex = value.slice(1);
     const full = hex.length === 3 ? hex.split('').map((char) => char + char).join('') : hex;
     const num = parseInt(full, 16);
+    if (!Number.isFinite(num)) return { r: 0, g: 0, b: 0 };
     return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
   }
   const match = value.match(/rgba?\(([^)]+)\)/);
   if (match) {
     const [r, g, b] = match[1].split(',').map((part) => Number(part.trim()));
-    return { r, g, b };
+    return { r: clampChannel(r), g: clampChannel(g), b: clampChannel(b) };
   }
   return { r: 0, g: 0, b: 0 };
 }
@@ -309,6 +316,10 @@ class TextParticleField {
 
   createParticles() {
     const source = TextParticleField.getParticles();
+    if (!source.length) {
+      this.particles = [];
+      return;
+    }
     const selectedCount = Math.floor(source.length * 0.65);
     const selected = new Set();
 
@@ -838,6 +849,7 @@ class SceneEngine {
 
   destroy() {
     this.stop();
+    window.clearTimeout(this.resizeTimer);
     TextParticleField.sizeGradientCache.clear();
     window.removeEventListener('resize', this.onResize);
     window.removeEventListener('blur', this.onWindowBlur);
