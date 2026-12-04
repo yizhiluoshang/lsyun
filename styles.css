@@ -78,7 +78,7 @@ body {
   background: var(--ink);
   border-radius: 8px;
   text-decoration: none;
-  transform: translateY(-120%);
+  transform: translateY(calc(-100% - 12px));
 }
 
 .skip-link:focus-visible {
