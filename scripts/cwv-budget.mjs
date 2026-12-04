@@ -6,7 +6,11 @@ const KiB = 1024;
 const failures = [];
 
 const budgets = {
-  'app.js': { limit: 40 * KiB, role: '脚本体积用于约束交互响应与 TBT 风险' },
+  'app.js': { limit: 12 * KiB, role: '脚本入口体积用于约束交互响应与 TBT 风险' },
+  'js/scene-engine.js': { limit: 34 * KiB, role: '场景引擎模块体积用于约束动画初始化风险' },
+  'js/email.js': { limit: 8 * KiB, role: '邮箱交互模块体积预算' },
+  'js/visit-counter.js': { limit: 8 * KiB, role: '访问计数模块体积预算' },
+  'js/offline.js': { limit: 4 * KiB, role: '离线状态模块体积预算' },
   'styles.css': { limit: 12 * KiB, role: '样式体积用于约束首屏渲染阻塞风险' },
   'mashan-subset.ttf': { limit: 70 * KiB, role: '字体子集体积用于约束首屏字体加载风险' },
   'og-cover.jpg': { limit: 140 * KiB, role: 'LCP 封面体积预算' },
@@ -14,7 +18,17 @@ const budgets = {
   'og-cover-dark.webp': { limit: 60 * KiB, role: '深色 LCP 封面现代格式预算' }
 };
 
-const criticalFiles = ['index.html', '404.html', 'styles.css', 'app.js', 'mashan-subset.ttf'];
+const criticalFiles = [
+  'index.html',
+  '404.html',
+  'styles.css',
+  'app.js',
+  'js/scene-engine.js',
+  'js/email.js',
+  'js/visit-counter.js',
+  'js/offline.js',
+  'mashan-subset.ttf'
+];
 const criticalBudget = 160 * KiB;
 let criticalTotal = 0;
 
