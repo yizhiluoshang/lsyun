@@ -23,11 +23,17 @@ function initServiceWorker() {
 }
 
 const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-if (!motionQuery.matches) {
+const applyMotionPreference = () => {
   document.querySelectorAll('.ink-text').forEach((element) => {
-    element.style.animationDelay = `${Math.random() * 0.5}s`;
+    if (motionQuery.matches) {
+      element.style.animationDelay = '';
+    } else {
+      element.style.animationDelay = `${Math.random() * 0.5}s`;
+    }
   });
-}
+};
+applyMotionPreference();
+motionQuery.addEventListener('change', applyMotionPreference);
 
 initVisitCounter();
 sceneEngine = createScene();
