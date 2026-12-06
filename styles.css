@@ -64,31 +64,6 @@ body {
   pointer-events: none;
 }
 
-.skip-link {
-  position: absolute;
-  top: 0;
-  left: 0;
-  z-index: -1;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-  pointer-events: none;
-  opacity: 0;
-}
-
-.skip-link:focus,
-.skip-link:focus-visible {
-  opacity: 0;
-  clip: rect(0, 0, 0, 0);
-  clip-path: inset(50%);
-}
-
 #bg-canvas,
 #ink-canvas {
   position: fixed;
