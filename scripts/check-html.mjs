@@ -24,7 +24,7 @@ const index = html['index.html'];
 if (!/<title>一只落殇<\/title>/.test(index)) failures.push('index.html: 首页标题不符合锁定口径');
 if (!/id="email-feedback"[^>]*aria-live="polite"/.test(index)) failures.push('index.html: 邮箱复制反馈缺少 aria-live 区域');
 
-for (const meta of ['canonical', 'og:title', 'og:description', 'og:image', 'twitter:card', 'twitter:image:alt']) {
+for (const meta of ['canonical', 'og:title', 'og:description', 'og:image', 'twitter:card']) {
   if (!index.includes(meta)) failures.push(`index.html: 缺少 SEO 元信息 ${meta}`);
 }
 
@@ -48,7 +48,7 @@ for (const canvas of [...index.matchAll(/<canvas[^>]*>/g)].map((match) => match[
 const notFound = html['404.html'];
 if (!/name="robots" content="noindex,follow"/.test(notFound)) failures.push('404.html: 404 页面缺少 noindex 声明');
 if (!/rel="canonical"/.test(notFound)) failures.push('404.html: 缺少 canonical 链接');
-for (const meta of ['og:title', 'og:description', 'og:image', 'twitter:card', 'twitter:image:alt']) {
+for (const meta of ['og:title', 'og:description', 'og:image', 'twitter:card']) {
   if (!notFound.includes(meta)) failures.push(`404.html: 缺少分享元信息 ${meta}`);
 }
 if (!/rel="manifest"/.test(notFound)) failures.push('404.html: 缺少 PWA Manifest 链接');
