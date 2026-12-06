@@ -8,7 +8,7 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const htmlFiles = ['index.html', '404.html'];
 const html = Object.fromEntries(htmlFiles.map((file) => [file, read(file)]));
 const sitemap = read('sitemap.xml');
-assert.match(sitemap, /<lastmod>2026-12-04<\/lastmod>/, 'sitemap 最后修改日期未同步到最新页面改动');
+assert.match(sitemap, /<lastmod>2026-12-06<\/lastmod>/, 'sitemap 最后修改日期未同步到最新页面改动');
 
 const entrySource = read('app.js');
 const engineSource = read('js/scene-engine.js');
@@ -100,7 +100,7 @@ assert.match(swSource, /MAX_CACHE_ENTRIES/, 'SW 缓存缺少条目上限');
 assert.match(swSource, /trimCache/, 'SW 缓存缺少超额条目淘汰逻辑');
 const cacheName = swSource.match(/const CACHE_NAME = '([^']+)'/)[1];
 assert.match(cacheName, /^lsyun-shell-v\d+$/, '缓存名命名不符合版本规范');
-assert.equal(cacheName, 'lsyun-shell-v54', 'SW 缓存版本未随本次改动升级');
+assert.equal(cacheName, 'lsyun-shell-v55', 'SW 缓存版本未随本次改动升级');
 
 const csp = index.match(/Content-Security-Policy" content="([^"]+)"/)[1];
 assert.ok(csp.includes('events.vercount.one'), 'CSP 未包含计数服务域名');
