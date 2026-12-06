@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Changed
+- Service Worker 缓存版本升级至 `lsyun-shell-v52`；首页与 404 页面的无障碍跳转链接改为屏幕阅读器隐藏、键盘不可聚焦且视觉不可见，不再显示「跳到主页内容」文字。
 - Service Worker 缓存版本升级至 `lsyun-shell-v51`；修复联系邮箱按钮聚焦后按压时黑色填充被焦点样式覆盖、点击填充不显示的问题。
 - Service Worker 缓存版本升级至 `lsyun-shell-v50`；联系邮箱按钮每次单击都独立触发粒子特效，不再参与指针事件去重冷却，避免第二次点击无特效。
 - Service Worker 缓存版本升级至 `lsyun-shell-v49`；联系邮箱按钮单击直接触发水墨粒子特效，不再依赖长按触发。
