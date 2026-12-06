@@ -17,7 +17,6 @@ const counterSource = read('js/visit-counter.js');
 const offlineSource = read('js/offline.js');
 const allScriptSource = [entrySource, engineSource, emailSource, counterSource, offlineSource].join('\n');
 
-// 1. 本地引用资源必须存在（与 verify-assets.mjs 交叉复核）
 function localRef(ref) {
   if (!ref || /^(https?:|mailto:|tel:|data:|#|blob:)/.test(ref)) return null;
   const clean = ref.split('?')[0].split('#')[0].replace(/^\.\//, '');
@@ -35,7 +34,6 @@ for (const [file, source] of Object.entries(html)) {
   }
 }
 
-// 2. SEO 关键元信息完整
 const index = html['index.html'];
 for (const selector of [
   'canonical',
@@ -52,7 +50,6 @@ assert.match(index, /"alternateName": "落殇云"/, 'WebSite 结构化数据缺�
 assert.match(index, /"image": "https:\/\/www\.yizhiluoshang\.cn\/assets\/favicon\.svg"/, 'Person 结构化数据缺少头像 image 字段');
 assert.match(index, /og:image:type" content="image\/webp"/, '深色 WebP 分享封面缺少图片类型标注');
 
-// 3. manifest 字段、图标与 EdgeOne 响应头一致
 const manifest = JSON.parse(read('manifest.webmanifest'));
 const edgeone = JSON.parse(read('edgeone.json'));
 const requiredManifestKeys = ['id', 'name', 'short_name', 'description', 'start_url', 'display', 'icons', 'share_target', 'shortcuts', 'screenshots'];
@@ -82,7 +79,6 @@ for (const file of optimizedImages) {
   assert.ok(fs.existsSync(path.join(root, file)), `缺少优化图片：${file}`);
 }
 
-// 4. Service Worker 外壳资源必须存在，缓存名唯一且已升级
 const swSource = read('sw.js');
 const shell = [...swSource.matchAll(/'\.\/([^']+)'/g)].map((match) => match[1]);
 for (const file of shell) {
@@ -106,7 +102,6 @@ const cacheName = swSource.match(/const CACHE_NAME = '([^']+)'/)[1];
 assert.match(cacheName, /^lsyun-shell-v\d+$/, '缓存名命名不符合版本规范');
 assert.equal(cacheName, 'lsyun-shell-v53', 'SW 缓存版本未随本次改动升级');
 
-// 5. CSP 与第三方计数域名保持一致；meta 不承载浏览器忽略的 frame-ancestors
 const csp = index.match(/Content-Security-Policy" content="([^"]+)"/)[1];
 assert.ok(csp.includes('events.vercount.one'), 'CSP 未包含计数服务域名');
 assert.ok(csp.includes("object-src 'none'"), 'CSP 缺少 object-src 限制');
@@ -122,7 +117,6 @@ assert.ok(hasEdgeoneHeader('Cache-Control'), 'EdgeOne 缺少静态资源缓存�
 assert.ok(hasEdgeoneHeader('Cross-Origin-Opener-Policy'), 'EdgeOne 缺少跨源隔离 Opener 响应头');
 assert.ok(hasEdgeoneHeader('Cross-Origin-Resource-Policy'), 'EdgeOne 缺少跨源资源隔离响应头');
 
-// 6. 无障碍基础：画布隐藏、链接具备可访问名称
 assert.match(index, /<canvas[^>]*aria-hidden="true"/, 'canvas 缺少 aria-hidden');
 const contactLink = index.match(/<a[^>]*id="contactLink"[^>]*>/)[0];
 assert.match(contactLink, /aria-label=/, '联系邮箱链接缺少 aria-label');
@@ -156,7 +150,6 @@ assert.match(offlineSource, /addEventListener\('online'/, '离线提示未监听
 assert.match(offlineSource, /addEventListener\('offline'/, '离线提示未监听断网事件');
 assert.match(index, /name="twitter:image:alt"/, 'Twitter 分享图片缺少替代文本');
 
-// 7. 模块拆分：入口正确引用场景、邮箱、计数与离线模块
 const moduleImports = [...entrySource.matchAll(/from '\.\/js\/([^']+)'/g)].map((match) => match[1]);
 for (const moduleFile of ['scene-engine.js', 'email.js', 'visit-counter.js', 'offline.js']) {
   assert.ok(moduleImports.includes(moduleFile), `入口未引用模块：${moduleFile}`);
