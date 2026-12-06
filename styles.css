@@ -108,15 +108,6 @@ body {
   font-size: 1.35rem;
 }
 
-.noscript-note {
-  position: relative;
-  z-index: 2;
-  margin: 12px;
-  text-align: center;
-  font-size: 0.9rem;
-  color: var(--muted-ink);
-}
-
 .record-text,
 .ink-text {
   letter-spacing: 1px;
