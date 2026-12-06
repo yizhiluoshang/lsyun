@@ -84,4 +84,4 @@ function initVisitCounter() {
   window.addEventListener('pagehide', teardown, { once: true });
 }
 
-export { syncVisitCounter, initVisitCounter };
+export { initVisitCounter };
