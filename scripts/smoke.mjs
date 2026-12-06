@@ -24,10 +24,10 @@ if (!/id="contactLink"/.test(html)) failures.push('首页缺少联系邮箱入�
 if (!/id="bg-canvas" aria-hidden="true"/.test(html)) failures.push('首页缺少背景动画画布');
 if (!/id="ink-canvas" aria-hidden="true"/.test(html)) failures.push('首页缺少墨色动画画布');
 if (!/application\/ld\+json/.test(html)) failures.push('首页缺少结构化数据脚本');
-if (!/lsyun-shell-v52/.test(sw)) failures.push('SW 缓存版本不正确');
+if (!/lsyun-shell-v53/.test(sw)) failures.push('SW 缓存版本不正确');
 if (!/id="bg-canvas" aria-hidden="true"/.test(notFound)) failures.push('404 页面缺少背景动画画布');
 if (!/id="ink-canvas" aria-hidden="true"/.test(notFound)) failures.push('404 页面缺少墨色动画画布');
-if (!/app\.js\?v=20261204-30/.test(notFound)) failures.push('404 页面未加载首页动画脚本');
+if (!/app\.js\?v=20261204-31/.test(notFound)) failures.push('404 页面未加载首页动画脚本');
 if (!/"name"\s*:\s*"一只落殇"/.test(manifest)) failures.push('Manifest 站点名称不正确');
 if (coverStats.some((size) => size <= 0)) failures.push('封面文件存在空文件');
 if (coverStats.length < 3) failures.push('浅色 JPEG、浅色 WebP 与深色 WebP 封面未全部存在');

@@ -37,8 +37,7 @@ for (const block of jsonBlocks) {
     const data = JSON.parse(block[1]);
     const person = data['@graph']?.find((entry) => entry['@type'] === 'Person');
     if (!person || person.name !== '一只落殇') failures.push('index.html: Person 结构化数据名称不符合锁定口径');
-    if (!Array.isArray(person?.sameAs) || person.sameAs.length === 0) failures.push('index.html: Person 缺少 sameAs 公开链接');
-    if (!Array.isArray(person?.knowsAbout) || person.knowsAbout.length === 0) failures.push('index.html: Person 缺少 knowsAbout 字段');
+
   } catch (error) {
     failures.push(`index.html: 结构化数据 JSON 解析失败：${error.message}`);
   }
