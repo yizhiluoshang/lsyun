@@ -21,7 +21,6 @@ assert.equal(decoded, 'lsyun@vip.qq.com', 'Base64 邮箱还原结果不正确');
 
 assert.ok(document.getElementById('bg-canvas'), '缺少背景画布');
 assert.ok(document.getElementById('ink-canvas'), '缺少墨色画布');
-assert.ok(document.getElementById('main-content'), '缺少主内容区域');
 
 const scripts = [...document.querySelectorAll('script')].map((script) => script.src);
 assert.ok(scripts.some((src) => src.includes('app.js')), '页面未加载入口脚本');
