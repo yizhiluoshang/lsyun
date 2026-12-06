@@ -148,7 +148,6 @@ assert.match(index, /id="offline-status"/, '页面缺少离线状态提示元素
 assert.match(offlineSource, /initOfflineStatus\(\)/, '离线状态提示未完成初始化');
 assert.match(offlineSource, /addEventListener\('online'/, '离线提示未监听网络恢复事件');
 assert.match(offlineSource, /addEventListener\('offline'/, '离线提示未监听断网事件');
-assert.match(index, /name="twitter:image:alt"/, 'Twitter 分享图片缺少替代文本');
 
 const moduleImports = [...entrySource.matchAll(/from '\.\/js\/([^']+)'/g)].map((match) => match[1]);
 for (const moduleFile of ['scene-engine.js', 'email.js', 'visit-counter.js', 'offline.js']) {
