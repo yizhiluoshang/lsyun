@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Changed
+- Service Worker cache upgraded to `lsyun-shell-v56`; removed description metadata, Manifest descriptions and screenshot labels, noscript and offline copy, and translated guard/test messages to English; retained locked titles, contact interaction, accessibility labels, registration number, and particle text.
 - Service Worker 缓存版本升级至 `lsyun-shell-v55`；移除 keywords、author、og:locale、Manifest categories、默认状态栏配置与 package 描述，删除 PNG 图标和 JPG 封面兜底资源及对应缓存、预算、响应头与校验断言；保留 WebP、SVG、ICO 资源、页面交互和可见文案。
 - Service Worker 缓存版本升级至 `lsyun-shell-v54`；清理未被入口引用的模块导出与写后未读的内部属性，不改变页面交互与可见文案。
 - 移除 HTML 中图标、清单、样式与脚本链接上的 `?v=日期-序号` 版本查询参数，静态资源改由 Service Worker 缓存与网络更新刷新；同步简化发布一致性校验与脚本加载断言。
