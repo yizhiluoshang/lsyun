@@ -10,6 +10,7 @@
 - 删除首页与 404 页面中已隐藏的无障碍跳转链接及其 `main-content` 锚点、对应样式与测试断言，页面可见文案与交互保持不变。
 - 移除社交分享封面的 `og:image:alt` 与 `twitter:image:alt` 说明文字及对应校验断言，封面图片本体未改动。
 - 删除 Person 结构化数据中的 `description` 说明字段，页面可见文案、其他结构化字段与交互保持不变。
+- 移除 README、贡献指南、安全策略、Issue/PR 模板与 Dependabot 配置等流程文档；站点代码、静态资源、CI 校验与 LICENSE 保持不变。
 - Service Worker 缓存版本升级至 `lsyun-shell-v53`；移除 Person 结构化数据中的 `knowsAbout` 主题字段与 `sameAs` 外链，并清理关键词中的冗余主题词；删除测试脚本中的冗余分节注释。
 - Service Worker 缓存版本升级至 `lsyun-shell-v52`；首页与 404 页面的无障碍跳转链接改为屏幕阅读器隐藏、键盘不可聚焦且视觉不可见，不再显示「跳到主页内容」文字。
 - Service Worker 缓存版本升级至 `lsyun-shell-v51`；修复联系邮箱按钮聚焦后按压时黑色填充被焦点样式覆盖、点击填充不显示的问题。
