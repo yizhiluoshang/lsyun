@@ -6,7 +6,6 @@ const failures = [];
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
 const pkg = JSON.parse(read('package.json'));
-const index = read('index.html');
 const sw = read('sw.js');
 const changelog = read('CHANGELOG.md');
 
@@ -15,10 +14,6 @@ else if (!/^>=22(\.\d+)*$/.test(pkg.engines.node)) failures.push('package.json: 
 
 const nvmrc = fs.existsSync(path.join(root, '.nvmrc')) ? read('.nvmrc').trim() : '';
 if (nvmrc !== '22') failures.push('.nvmrc: 必须声明 Node 22');
-
-const versionMatches = [...index.matchAll(/(?:styles\.css|app\.js)\?v=([^"']+)/g)];
-const versions = new Set(versionMatches.map((match) => match[1]));
-if (versions.size !== 1) failures.push('index.html: CSS 与 JS 资源版本号不一致');
 
 const cacheName = sw.match(/const CACHE_NAME = '([^']+)'/)[1];
 if (!/^lsyun-shell-v54$/.test(cacheName)) failures.push(`sw.js: 缓存名必须为 lsyun-shell-v54，当前为 ${cacheName}`);

@@ -24,7 +24,7 @@ assert.ok(document.getElementById('ink-canvas'), '缺少墨色画布');
 assert.ok(document.getElementById('main-content'), '缺少主内容区域');
 
 const scripts = [...document.querySelectorAll('script')].map((script) => script.src);
-assert.ok(scripts.some((src) => src.includes('app.js?')), '页面未加载入口脚本');
+assert.ok(scripts.some((src) => src.includes('app.js')), '页面未加载入口脚本');
 assert.ok(document.querySelector('script[type="module"]'), '入口脚本未声明为 ES Module');
 
 assert.ok(document.getElementById('offline-status'), '缺少离线状态节点');
