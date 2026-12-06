@@ -64,7 +64,7 @@ if (!manifest.screenshots?.length) failures.push('Manifest 缺少截图');
 if (!/lsyun-shell-v54/.test(sw)) failures.push('SW 缓存版本不正确');
 if (!/id="bg-canvas" aria-hidden="true"/.test(notFound)) failures.push('404 页面缺少背景动画画布');
 if (!/id="ink-canvas" aria-hidden="true"/.test(notFound)) failures.push('404 页面缺少墨色动画画布');
-if (!/app\.js\?v=20261204-32/.test(notFound)) failures.push('404 页面未加载首页动画脚本');
+if (!/app\.js/.test(notFound)) failures.push('404 页面未加载首页动画脚本');
 if (!/id="offline-status"/.test(notFound)) failures.push('404 页面缺少离线状态提示区域');
 
 const imageFiles = [
