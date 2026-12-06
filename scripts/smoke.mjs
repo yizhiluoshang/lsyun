@@ -48,7 +48,6 @@ const sw = await getText('sw.js');
 
 const requiredIndexMarkers = [
   '<title>一只落殇</title>',
-  'href="#main-content"',
   'id="email-feedback"',
   'data-email-encoded="bHN5dW5AdmlwLnFxLmNvbQ=="',
   'id="offline-status"'

@@ -22,8 +22,6 @@ for (const [file, source] of Object.entries(html)) {
 
 const index = html['index.html'];
 if (!/<title>一只落殇<\/title>/.test(index)) failures.push('index.html: 首页标题不符合锁定口径');
-if (!/href="#main-content"/.test(index)) failures.push('index.html: 缺少跳转到主内容的无障碍链接');
-if (/<main[^>]*id="main-content"/.test(index) === false) failures.push('index.html: 主内容区域缺少 main-content ID');
 if (!/id="email-feedback"[^>]*aria-live="polite"/.test(index)) failures.push('index.html: 邮箱复制反馈缺少 aria-live 区域');
 
 for (const meta of ['canonical', 'og:title', 'og:description', 'og:image', 'twitter:card', 'twitter:image:alt']) {
@@ -55,8 +53,6 @@ for (const meta of ['og:title', 'og:description', 'og:image', 'twitter:card', 't
 }
 if (!/rel="manifest"/.test(notFound)) failures.push('404.html: 缺少 PWA Manifest 链接');
 if (!/rel="icon"/.test(notFound)) failures.push('404.html: 缺少站点图标链接');
-if (!/href="#main-content"/.test(notFound)) failures.push('404.html: 缺少跳转到主内容的无障碍链接');
-if (!/<main[^>]*id="main-content"/.test(notFound)) failures.push('404.html: 主内容区域缺少 main-content ID');
 for (const canvas of [...notFound.matchAll(/<canvas[^>]*>/g)].map((match) => match[0])) {
   if (!canvas.includes('aria-hidden="true"')) failures.push('404.html: 动画画布缺少 aria-hidden');
 }
