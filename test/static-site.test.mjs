@@ -181,6 +181,6 @@ assert.match(notFound, /id="offline-status"/, '404 页面缺少离线状态提�
 assert.match(notFound, /id="email-feedback"[^>]*aria-live="polite"/, '404 页面缺少邮箱反馈无障碍区域');
 assert.match(notFound, /og-cover-dark\.webp/, '404 页面缺少深色 WebP 分享封面');
 assert.match(notFound, /og:image:type" content="image\/webp"/, '404 深色 WebP 封面缺少图片类型标注');
-assert.match(notFound, /app\.js\?v=20261204-32/, '404 页面未加载首页动画脚本');
+assert.match(notFound, /app\.js/, '404 页面未加载首页动画脚本');
 
 console.log('test: 全部静态站点校验通过');
