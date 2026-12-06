@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lsyun-shell-v55';
+const CACHE_NAME = 'lsyun-shell-v56';
 const MAX_CACHE_ENTRIES = 64;
 const APP_SHELL = [
   './',

@@ -8,7 +8,6 @@ function initOfflineStatus() {
 
   const setOffline = (offline) => {
     banner.hidden = !offline;
-    banner.textContent = offline ? '当前离线，正在显示已缓存的页面内容' : '';
   };
 
   const handleOnline = () => setOffline(false);
