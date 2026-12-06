@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lsyun-shell-v54';
+const CACHE_NAME = 'lsyun-shell-v55';
 const MAX_CACHE_ENTRIES = 64;
 const APP_SHELL = [
   './',
@@ -13,13 +13,9 @@ const APP_SHELL = [
   './manifest.webmanifest',
   './robots.txt',
   './sitemap.xml',
-  './apple-touch-icon.png',
-  './icon-192.png',
-  './icon-512.png',
   './icon-192.webp',
   './icon-512.webp',
   './favicon.ico',
-  './og-cover.jpg',
   './og-cover.webp',
   './og-cover-dark.webp',
   './assets/favicon.svg',
