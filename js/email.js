@@ -114,8 +114,6 @@ function initCopyGuard(contactLink) {
 }
 
 export {
-  decodeEmail,
-  copyEmailFallback,
   initEmailCopy,
   openEmailShortcutIfRequested,
   initCopyGuard,
