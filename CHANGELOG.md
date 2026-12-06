@@ -5,6 +5,7 @@
 ## [Unreleased]
 
 ### Changed
+- Service Worker 缓存版本升级至 `lsyun-shell-v54`；清理未被入口引用的模块导出与写后未读的内部属性，不改变页面交互与可见文案。
 - Service Worker 缓存版本升级至 `lsyun-shell-v53`；移除 Person 结构化数据中的 `knowsAbout` 主题字段与 `sameAs` 外链，并清理关键词中的冗余主题词；删除测试脚本中的冗余分节注释。
 - Service Worker 缓存版本升级至 `lsyun-shell-v52`；首页与 404 页面的无障碍跳转链接改为屏幕阅读器隐藏、键盘不可聚焦且视觉不可见，不再显示「跳到主页内容」文字。
 - Service Worker 缓存版本升级至 `lsyun-shell-v51`；修复联系邮箱按钮聚焦后按压时黑色填充被焦点样式覆盖、点击填充不显示的问题。
