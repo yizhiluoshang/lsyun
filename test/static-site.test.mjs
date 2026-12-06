@@ -100,7 +100,7 @@ assert.match(swSource, /MAX_CACHE_ENTRIES/, 'SW 缓存缺少条目上限');
 assert.match(swSource, /trimCache/, 'SW 缓存缺少超额条目淘汰逻辑');
 const cacheName = swSource.match(/const CACHE_NAME = '([^']+)'/)[1];
 assert.match(cacheName, /^lsyun-shell-v\d+$/, '缓存名命名不符合版本规范');
-assert.equal(cacheName, 'lsyun-shell-v53', 'SW 缓存版本未随本次改动升级');
+assert.equal(cacheName, 'lsyun-shell-v54', 'SW 缓存版本未随本次改动升级');
 
 const csp = index.match(/Content-Security-Policy" content="([^"]+)"/)[1];
 assert.ok(csp.includes('events.vercount.one'), 'CSP 未包含计数服务域名');
@@ -181,6 +181,6 @@ assert.match(notFound, /id="offline-status"/, '404 页面缺少离线状态提�
 assert.match(notFound, /id="email-feedback"[^>]*aria-live="polite"/, '404 页面缺少邮箱反馈无障碍区域');
 assert.match(notFound, /og-cover-dark\.webp/, '404 页面缺少深色 WebP 分享封面');
 assert.match(notFound, /og:image:type" content="image\/webp"/, '404 深色 WebP 封面缺少图片类型标注');
-assert.match(notFound, /app\.js\?v=20261204-31/, '404 页面未加载首页动画脚本');
+assert.match(notFound, /app\.js\?v=20261204-32/, '404 页面未加载首页动画脚本');
 
 console.log('test: 全部静态站点校验通过');
