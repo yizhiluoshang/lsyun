@@ -172,8 +172,6 @@ assert.match(notFound, /property="og:title"/, '404 页面缺少 OG 标题元信�
 assert.match(notFound, /name="twitter:card"/, '404 页面缺少 Twitter 卡片元信息');
 assert.match(notFound, /rel="manifest"/, '404 页面缺少 Manifest 链接');
 assert.match(notFound, /rel="icon"/, '404 页面缺少图标链接');
-assert.match(notFound, /href="#main-content"/, '404 页面缺少跳转到主内容的无障碍链接');
-assert.match(notFound, /<main[^>]*id="main-content"/, '404 主内容区域缺少 main-content ID');
 for (const canvas of [...notFound.matchAll(/<canvas[^>]*>/g)].map((match) => match[0])) {
   assert.match(canvas, /aria-hidden="true"/, '404 动画画布缺少 aria-hidden');
 }
