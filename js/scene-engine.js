@@ -131,7 +131,6 @@ class MouseTrail {
     this.engine = engine;
     this.x = x;
     this.y = y;
-    this.angle = angle;
     this.size = Math.min(pressure * 11, 22);
     this.opacity = Math.min(pressure * 0.85, 0.45);
     this.trail = [{ x, y }];
@@ -901,4 +900,4 @@ function createScene() {
   return engine;
 }
 
-export { SceneEngine, createScene };
+export { createScene };
