@@ -36,7 +36,7 @@ npm run verify:assets  # 本地资源存在性校验
 npm run cwv:budget    # Core Web Vitals 静态体积护栏
 npm run smoke          # 首页、404、Manifest、SW 与封面资源冒烟测试
 npm run test           # 静态站点自动化测试
-npm run check:release  # 版本号、Node 引擎与 SW 缓存名一致性校验
+npm run check:release  # Node 引擎与 SW 缓存名一致性校验
 npm run license:check  # 依赖许可证校验
 ```
 
@@ -60,7 +60,7 @@ npm run license:check  # 依赖许可证校验
 - `scripts/check-html.mjs`：检查 HTML 结构、SEO 字段、交互元素可访问名称与结构化数据
 - `scripts/check-links.mjs`：检查内部路径、外链、邮箱链接与 Manifest 快捷方式
 - `scripts/check-css.mjs`：检查 CSS 配对、焦点可见性与减弱动画样式
-- `scripts/check-release.mjs`：检查 Node 引擎、资源版本号、SW 缓存名与 CHANGELOG 一致性
+- `scripts/check-release.mjs`：检查 Node 引擎、SW 缓存名与 CHANGELOG 一致性
 - `scripts/cwv-budget.mjs`：校验关键脚本、样式、字体、封面与图标的静态体积护栏；真实 LCP、CLS、TBT 需由浏览器性能工具采集
 - `scripts/check-licenses.mjs`：检查开发依赖许可证是否在允许清单内
 - `scripts/smoke.mjs`：本地静态站点冒烟测试，覆盖首页、404、Manifest、SW 与封面资源
@@ -73,14 +73,13 @@ npm run license:check  # 依赖许可证校验
 
 ## 发布维护要点
 
-1. 修改 `index.html`、`404.html`、`styles.css`、`app.js` 时，同步更新 HTML 中的资源版本号。
-2. 更新 `sw.js` 时提升 `CACHE_NAME`，确保旧缓存被清理；当前缓存名为 `lsyun-shell-v54`。
-3. 在 EdgeOne / Pages 后台确认 `http://`、裸域名和 `www` 域名都能按预期跳转到正式 HTTPS 地址，并确认强制 HTTPS 已开启。
-4. PWA 图标位于根目录：`apple-touch-icon.png`、`icon-192.png`、`icon-512.png`；Manifest 提供宽屏主页截图。
-5. 访问量计数依赖第三方 Vercount 脚本；脚本加载失败、中断或 3 秒后仍未写入数值时，页面会隐藏计数区域；若脚本稍后成功写入真实数值，计数区域会自动重新显示。SRI 完整性校验取决于第三方脚本是否允许跨域读取响应；当前保持失败降级策略，不强行破坏计数加载。
-6. 邮箱在页面按钮属性中使用编码保存，运行时解码后再生成 mailto 地址与可访问名称；结构化数据中的邮箱保留明文，便于搜索引擎识别联系信息。
-7. 动画引擎在页面隐藏、窗口失焦或 `pagehide` 时停止 RAF，并移除事件监听；画布按 `devicePixelRatio` 适配高清屏幕。
-8. `sitemap.xml` 的 `lastmod` 应在页面内容更新后同步维护。
+1. 静态资源链接不再附带版本查询参数；更新 `sw.js` 时提升 `CACHE_NAME`，确保旧缓存被清理；当前缓存名为 `lsyun-shell-v54`。
+2. 在 EdgeOne / Pages 后台确认 `http://`、裸域名和 `www` 域名都能按预期跳转到正式 HTTPS 地址，并确认强制 HTTPS 已开启。
+3. PWA 图标位于根目录：`apple-touch-icon.png`、`icon-192.png`、`icon-512.png`；Manifest 提供宽屏主页截图。
+4. 访问量计数依赖第三方 Vercount 脚本；脚本加载失败、中断或 3 秒后仍未写入数值时，页面会隐藏计数区域；若脚本稍后成功写入真实数值，计数区域会自动重新显示。SRI 完整性校验取决于第三方脚本是否允许跨域读取响应；当前保持失败降级策略，不强行破坏计数加载。
+5. 邮箱在页面按钮属性中使用编码保存，运行时解码后再生成 mailto 地址与可访问名称；结构化数据中的邮箱保留明文，便于搜索引擎识别联系信息。
+6. 动画引擎在页面隐藏、窗口失焦或 `pagehide` 时停止 RAF，并移除事件监听；画布按 `devicePixelRatio` 适配高清屏幕。
+7. `sitemap.xml` 的 `lastmod` 应在页面内容更新后同步维护。
 
 ## 发布流程
 
