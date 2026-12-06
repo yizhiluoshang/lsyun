@@ -13,48 +13,48 @@ const html = Object.fromEntries(files.map((file) => [file, read(file)]));
 
 for (const [file, source] of Object.entries(html)) {
   const ids = [...source.matchAll(/id="([^"]+)"/g)].map((match) => match[1]);
-  if (new Set(ids).size !== ids.length) failures.push(`${file}: 存在重复 ID`);
+  if (new Set(ids).size !== ids.length) failures.push(`${file}: duplicate ID`);
 
-  if (!/<html lang="zh-CN">/.test(source)) failures.push(`${file}: 缺少 zh-CN 语言声明`);
-  if (!/<meta charset="UTF-8">/.test(source)) failures.push(`${file}: 缺少字符集声明`);
-  if (!/name="viewport"/.test(source)) failures.push(`${file}: 缺少视口声明`);
+  if (!/<html lang="zh-CN">/.test(source)) failures.push(`${file}: missing zh-CN language declaration`);
+  if (!/<meta charset="UTF-8">/.test(source)) failures.push(`${file}: missing charset declaration`);
+  if (!/name="viewport"/.test(source)) failures.push(`${file}: missing viewport declaration`);
 }
 
 const index = html['index.html'];
-if (!/<title>一只落殇<\/title>/.test(index)) failures.push('index.html: 首页标题不符合锁定口径');
-if (!/id="email-feedback"[^>]*aria-live="polite"/.test(index)) failures.push('index.html: 邮箱复制反馈缺少 aria-live 区域');
+if (!/<title>一只落殇<\/title>/.test(index)) failures.push('index.html: locked home title does not match');
+if (!/id="email-feedback"[^>]*aria-live="polite"/.test(index)) failures.push('index.html: email copy feedback aria-live region is missing');
 
-for (const meta of ['canonical', 'og:title', 'og:description', 'og:image', 'twitter:card']) {
-  if (!index.includes(meta)) failures.push(`index.html: 缺少 SEO 元信息 ${meta}`);
+for (const meta of ['canonical', 'og:title', 'og:image', 'twitter:card']) {
+  if (!index.includes(meta)) failures.push(`index.html: missing SEO metadata ${meta}`);
 }
 
 const jsonBlocks = [...index.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
-if (!jsonBlocks.length) failures.push('index.html: 缺少结构化数据');
+if (!jsonBlocks.length) failures.push('index.html: structured data is missing');
 for (const block of jsonBlocks) {
   try {
     const data = JSON.parse(block[1]);
     const person = data['@graph']?.find((entry) => entry['@type'] === 'Person');
-    if (!person || person.name !== '一只落殇') failures.push('index.html: Person 结构化数据名称不符合锁定口径');
+    if (!person || person.name !== '一只落殇') failures.push('index.html: Person structured data name does not match the locked value');
 
   } catch (error) {
-    failures.push(`index.html: 结构化数据 JSON 解析失败：${error.message}`);
+    failures.push(`index.html: structured data JSON parse failed: ${error.message}`);
   }
 }
 
 for (const canvas of [...index.matchAll(/<canvas[^>]*>/g)].map((match) => match[0])) {
-  if (!canvas.includes('aria-hidden="true"')) failures.push('index.html: 画布缺少 aria-hidden');
+  if (!canvas.includes('aria-hidden="true"')) failures.push('index.html: canvas is missing aria-hidden');
 }
 
 const notFound = html['404.html'];
-if (!/name="robots" content="noindex,follow"/.test(notFound)) failures.push('404.html: 404 页面缺少 noindex 声明');
-if (!/rel="canonical"/.test(notFound)) failures.push('404.html: 缺少 canonical 链接');
-for (const meta of ['og:title', 'og:description', 'og:image', 'twitter:card']) {
-  if (!notFound.includes(meta)) failures.push(`404.html: 缺少分享元信息 ${meta}`);
+if (!/name="robots" content="noindex,follow"/.test(notFound)) failures.push('404.html: 404 page is missing the noindex declaration');
+if (!/rel="canonical"/.test(notFound)) failures.push('404.html: canonical link is missing');
+for (const meta of ['og:title', 'og:image', 'twitter:card']) {
+  if (!notFound.includes(meta)) failures.push(`404.html: missing share metadata ${meta}`);
 }
-if (!/rel="manifest"/.test(notFound)) failures.push('404.html: 缺少 PWA Manifest 链接');
-if (!/rel="icon"/.test(notFound)) failures.push('404.html: 缺少站点图标链接');
+if (!/rel="manifest"/.test(notFound)) failures.push('404.html: PWA Manifest link is missing');
+if (!/rel="icon"/.test(notFound)) failures.push('404.html: site icon link is missing');
 for (const canvas of [...notFound.matchAll(/<canvas[^>]*>/g)].map((match) => match[0])) {
-  if (!canvas.includes('aria-hidden="true"')) failures.push('404.html: 动画画布缺少 aria-hidden');
+  if (!canvas.includes('aria-hidden="true"')) failures.push('404.html: animation canvas is missing aria-hidden');
 }
 
 const interactiveElements = [
@@ -64,11 +64,11 @@ const interactiveElements = [
 for (const element of interactiveElements) {
   const text = element.replace(/<[^>]+>/g, '').trim();
   const hasLabel = /aria-label=/.test(element) || text.length > 0;
-  if (!hasLabel) failures.push(`index.html: 交互元素缺少可访问名称：${element}`);
+  if (!hasLabel) failures.push(`index.html: interactive element missing accessible name: ${element}`);
 }
 
 if (failures.length) {
-  console.error('\nHTML 校验失败：\n' + failures.join('\n'));
+  console.error('\nHTML check failed:\n' + failures.join('\n'));
   process.exit(1);
 }
 

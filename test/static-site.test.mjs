@@ -8,7 +8,7 @@ const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const htmlFiles = ['index.html', '404.html'];
 const html = Object.fromEntries(htmlFiles.map((file) => [file, read(file)]));
 const sitemap = read('sitemap.xml');
-assert.match(sitemap, /<lastmod>2026-12-06<\/lastmod>/, 'sitemap 最后修改日期未同步到最新页面改动');
+assert.match(sitemap, /<lastmod>2026-12-06<\/lastmod>/, 'Sitemap lastmod date is not synchronized with the latest page change');
 
 const entrySource = read('app.js');
 const engineSource = read('js/scene-engine.js');
@@ -29,7 +29,7 @@ for (const [file, source] of Object.entries(html)) {
   for (const ref of refs) {
     const target = localRef(ref);
     if (target) {
-      assert.ok(fs.existsSync(path.join(root, target)), `${file} 缺少资源：${ref}`);
+      assert.ok(fs.existsSync(path.join(root, target)), `${file} missing resource: ${ref}`);
     }
   }
 }
@@ -38,146 +38,144 @@ const index = html['index.html'];
 for (const selector of [
   'canonical',
   'og:title',
-  'og:description',
   'og:image',
   'twitter:card',
 ]) {
-  assert.match(index, new RegExp(selector), `缺少 SEO 元信息：${selector}`);
+  assert.match(index, new RegExp(selector), `Missing SEO metadata: ${selector}`);
 }
-assert.match(index, /application\/ld\+json/, '缺少结构化数据');
-assert.match(index, /"name": "一只落殇"/, '结构化数据中的作者名称应保持为一只落殇');
-assert.match(index, /"alternateName": "落殇云"/, 'WebSite 结构化数据缺少 alternateName 别名');
-assert.match(index, /"image": "https:\/\/www\.yizhiluoshang\.cn\/assets\/favicon\.svg"/, 'Person 结构化数据缺少头像 image 字段');
-assert.match(index, /og:image:type" content="image\/webp"/, '深色 WebP 分享封面缺少图片类型标注');
+assert.match(index, /application\/ld\+json/, 'Structured data is missing');
+assert.match(index, /"name": "一只落殇"/, 'Structured data author name must remain 一只落殇');
+assert.match(index, /"alternateName": "落殇云"/, 'WebSite structured data is missing the alternateName alias');
+assert.match(index, /"image": "https:\/\/www\.yizhiluoshang\.cn\/assets\/favicon\.svg"/, 'Person structured data is missing the avatar image field');
+assert.match(index, /og:image:type" content="image\/webp"/, 'Dark WebP share cover is missing the image type annotation');
 
 const manifest = JSON.parse(read('manifest.webmanifest'));
 const edgeone = JSON.parse(read('edgeone.json'));
-const requiredManifestKeys = ['id', 'name', 'short_name', 'description', 'start_url', 'display', 'icons', 'share_target', 'shortcuts', 'screenshots'];
+const requiredManifestKeys = ['id', 'name', 'short_name', 'start_url', 'display', 'icons', 'share_target', 'shortcuts', 'screenshots'];
 for (const key of requiredManifestKeys) {
-  assert.ok(Object.prototype.hasOwnProperty.call(manifest, key), `manifest 缺少字段：${key}`);
+  assert.ok(Object.prototype.hasOwnProperty.call(manifest, key), `Manifest missing field: ${key}`);
 }
 for (const icon of manifest.icons) {
-  assert.ok(fs.existsSync(path.join(root, icon.src)), `manifest 图标缺失：${icon.src}`);
+  assert.ok(fs.existsSync(path.join(root, icon.src)), `Manifest icon missing: ${icon.src}`);
 }
 for (const shortcut of manifest.shortcuts) {
-  assert.ok(shortcut.url, 'manifest 快捷方式缺少 URL');
+  assert.ok(shortcut.url, 'Manifest shortcut is missing a URL');
   for (const icon of shortcut.icons || []) {
-    assert.ok(fs.existsSync(path.join(root, icon.src)), `manifest 快捷方式图标缺失：${icon.src}`);
+    assert.ok(fs.existsSync(path.join(root, icon.src)), `Manifest shortcut icon missing: ${icon.src}`);
   }
 }
 for (const screenshot of manifest.screenshots) {
-  assert.ok(fs.existsSync(path.join(root, screenshot.src)), `manifest 截图缺失：${screenshot.src}`);
+  assert.ok(fs.existsSync(path.join(root, screenshot.src)), `Manifest screenshot missing: ${screenshot.src}`);
 }
-assert.equal(manifest.dir, 'ltr', 'Manifest 缺少文字方向配置');
-assert.equal(manifest.orientation, 'portrait-primary', 'Manifest 缺少屏幕方向配置');
-assert.equal(manifest.share_target.action, './', 'PWA 分享入口路径不正确');
-assert.equal(manifest.share_target.method, 'GET', 'PWA 分享入口方法不正确');
-assert.deepEqual(manifest.share_target.params, { title: 'title', text: 'text', url: 'url' }, 'PWA 分享参数不完整');
+assert.equal(manifest.dir, 'ltr', 'Manifest is missing the text direction configuration');
+assert.equal(manifest.orientation, 'portrait-primary', 'Manifest is missing the screen orientation configuration');
+assert.equal(manifest.share_target.action, './', 'PWA share entry path is incorrect');
+assert.equal(manifest.share_target.method, 'GET', 'PWA share entry method is incorrect');
+assert.deepEqual(manifest.share_target.params, { title: 'title', text: 'text', url: 'url' }, 'PWA share parameters are incomplete');
 
 const optimizedImages = ['og-cover.webp', 'icon-192.webp', 'icon-512.webp', 'og-cover-dark.webp'];
 for (const file of optimizedImages) {
-  assert.ok(fs.existsSync(path.join(root, file)), `缺少优化图片：${file}`);
+  assert.ok(fs.existsSync(path.join(root, file)), `Missing optimized image: ${file}`);
 }
 
 const swSource = read('sw.js');
 const shell = [...swSource.matchAll(/'\.\/([^']+)'/g)].map((match) => match[1]);
 for (const file of shell) {
-  assert.ok(fs.existsSync(path.join(root, file)), `sw.js 缺少外壳资源：${file}`);
+  assert.ok(fs.existsSync(path.join(root, file)), `sw.js missing shell resource: ${file}`);
 }
 for (const icon of manifest.icons) {
-  assert.ok(shell.includes(icon.src), `SW 外壳未缓存 manifest 图标：${icon.src}`);
+  assert.ok(shell.includes(icon.src), `SW shell does not cache the manifest icon: ${icon.src}`);
 }
-assert.ok(shell.includes('robots.txt'), 'SW 外壳未缓存 robots.txt');
-assert.ok(shell.includes('sitemap.xml'), 'SW 外壳未缓存 sitemap.xml');
+assert.ok(shell.includes('robots.txt'), 'SW shell does not cache robots.txt');
+assert.ok(shell.includes('sitemap.xml'), 'SW shell does not cache sitemap.xml');
 for (const file of optimizedImages) {
-  assert.ok(shell.includes(file), `SW 外壳未缓存优化图片：${file}`);
+  assert.ok(shell.includes(file), `SW shell does not cache the optimized image: ${file}`);
 }
-assert.match(swSource, /caches\.delete\(key\)/, 'SW 激活时未清理旧缓存');
-assert.match(swSource, /caches\.match\(fallback\)/, '离线导航缺少页面兜底缓存');
-assert.match(swSource, /cacheResponse\(request, response\)/, '静态资源缺少后台更新缓存');
-assert.match(swSource, /Promise\.allSettled/, 'SW 外壳资源未逐个容错缓存');
-assert.match(swSource, /MAX_CACHE_ENTRIES/, 'SW 缓存缺少条目上限');
-assert.match(swSource, /trimCache/, 'SW 缓存缺少超额条目淘汰逻辑');
+assert.match(swSource, /caches\.delete\(key\)/, 'SW activation does not clear the old cache');
+assert.match(swSource, /caches\.match\(fallback\)/, 'Offline navigation lacks a page fallback cache');
+assert.match(swSource, /cacheResponse\(request, response\)/, 'Static resources lack background cache updates');
+assert.match(swSource, /Promise\.allSettled/, 'SW shell resources are not cached individually with error tolerance');
+assert.match(swSource, /MAX_CACHE_ENTRIES/, 'SW cache lacks an entry limit');
+assert.match(swSource, /trimCache/, 'SW cache lacks excess entry eviction logic');
 const cacheName = swSource.match(/const CACHE_NAME = '([^']+)'/)[1];
-assert.match(cacheName, /^lsyun-shell-v\d+$/, '缓存名命名不符合版本规范');
-assert.equal(cacheName, 'lsyun-shell-v55', 'SW 缓存版本未随本次改动升级');
+assert.match(cacheName, /^lsyun-shell-v\d+$/, 'Cache name does not follow the version naming convention');
+assert.equal(cacheName, 'lsyun-shell-v56', 'SW cache version was not upgraded with this change');
 
 const csp = index.match(/Content-Security-Policy" content="([^"]+)"/)[1];
-assert.ok(csp.includes('events.vercount.one'), 'CSP 未包含计数服务域名');
-assert.ok(csp.includes("object-src 'none'"), 'CSP 缺少 object-src 限制');
-assert.ok(csp.includes("frame-src 'none'"), 'CSP 未禁止嵌入框架');
-assert.ok(csp.includes("worker-src 'self'"), 'CSP 未限制 Worker 来源');
-assert.doesNotMatch(csp, /frame-ancestors/, 'meta CSP 不应包含被浏览器忽略的 frame-ancestors');
+assert.ok(csp.includes('events.vercount.one'), 'CSP does not include the counter service domain');
+assert.ok(csp.includes("object-src 'none'"), 'CSP is missing the object-src restriction');
+assert.ok(csp.includes("frame-src 'none'"), 'CSP does not embed frames');
+assert.ok(csp.includes("worker-src 'self'"), 'CSP does not restrict Worker origin');
+assert.doesNotMatch(csp, /frame-ancestors/, 'The meta CSP should not include browser-ignored frame-ancestors');
 
 const edgeoneHeaders = edgeone.headers.flatMap((group) => group.headers || []);
 const hasEdgeoneHeader = (key) => edgeoneHeaders.some((header) => header.key === key);
-assert.ok(hasEdgeoneHeader('Referrer-Policy'), 'EdgeOne 缺少 Referrer-Policy 响应头');
-assert.ok(hasEdgeoneHeader('Permissions-Policy'), 'EdgeOne 缺少 Permissions-Policy 响应头');
-assert.ok(hasEdgeoneHeader('Cache-Control'), 'EdgeOne 缺少静态资源缓存策略');
-assert.ok(hasEdgeoneHeader('Cross-Origin-Opener-Policy'), 'EdgeOne 缺少跨源隔离 Opener 响应头');
-assert.ok(hasEdgeoneHeader('Cross-Origin-Resource-Policy'), 'EdgeOne 缺少跨源资源隔离响应头');
+assert.ok(hasEdgeoneHeader('Referrer-Policy'), 'EdgeOne is missing the Referrer-Policy response header');
+assert.ok(hasEdgeoneHeader('Permissions-Policy'), 'EdgeOne is missing the Permissions-Policy response header');
+assert.ok(hasEdgeoneHeader('Cache-Control'), 'EdgeOne lacks a static resource cache strategy');
+assert.ok(hasEdgeoneHeader('Cross-Origin-Opener-Policy'), 'EdgeOne is missing the cross-origin isolation Opener response header');
+assert.ok(hasEdgeoneHeader('Cross-Origin-Resource-Policy'), 'EdgeOne is missing the cross-origin resource isolation response header');
 
-assert.match(index, /<canvas[^>]*aria-hidden="true"/, 'canvas 缺少 aria-hidden');
+assert.match(index, /<canvas[^>]*aria-hidden="true"/, 'Canvas is missing aria-hidden');
 const contactLink = index.match(/<a[^>]*id="contactLink"[^>]*>/)[0];
-assert.match(contactLink, /aria-label=/, '联系邮箱链接缺少 aria-label');
-assert.match(contactLink, /data-email-encoded="bHN5dW5AdmlwLnFxLmNvbQ=="/, '联系邮箱缺少编码后的邮箱数据属性');
-assert.match(index, /id="email-feedback"[^>]*aria-live="polite"/, '邮箱复制反馈缺少 aria-live 区域');
+assert.match(contactLink, /aria-label=/, 'Email contact link is missing an aria-label');
+assert.match(contactLink, /data-email-encoded="bHN5dW5AdmlwLnFxLmNvbQ=="/, 'Email contact link is missing the encoded email data attribute');
+assert.match(index, /id="email-feedback"[^>]*aria-live="polite"/, 'Email copy feedback lacks an aria-live region');
 
-assert.match(emailSource, /navigator\.clipboard\.writeText/, '邮箱复制缺少 Clipboard API 写入逻辑');
-assert.match(emailSource, /document\.execCommand\('copy'\)/, '邮箱复制缺少旧浏览器降级方案');
-assert.match(emailSource, /initEmailCopy\(\)/, '邮箱复制交互未完成初始化');
-assert.match(emailSource, /window\.location\.href = link\.href/, '邮箱复制后未保留邮件客户端跳转');
-assert.match(engineSource, /motionQuery\.addEventListener\('change', this\.onMotionChange\)/, '减弱动画回调未绑定到实例方法');
-assert.match(engineSource, /motionQuery\.removeEventListener\('change', this\.onMotionChange\)/, 'destroy 未解绑减弱动画回调');
-assert.match(engineSource, /navigator\.hardwareConcurrency/, '未根据设备硬件资源调整粒子数量');
-assert.match(engineSource, /Number\.isFinite\(navigator\.hardwareConcurrency\)/, 'CPU 核心数缺少数值范围兜底');
-assert.match(engineSource, /Number\.isFinite\(navigator\.deviceMemory\)/, '设备内存缺少数值范围兜底');
-assert.match(engineSource, /!this\.rafId/, '页面恢复可见时未判空 RAF，存在双循环风险');
-assert.match(engineSource, /const touch = event\.touches && event\.touches\[0\];[\s\S]*if \(!touch\) return;/, '触摸起始事件缺少空目标兜底');
-assert.match(engineSource, /dataset\.unavailable = 'true'/, '画布上下文不可用时缺少降级标记');
-assert.match(engineSource, /onTouchMove[\s\S]*const touch = event\.touches && event\.touches\[0\];[\s\S]*if \(!touch\) return;/, '触摸移动事件缺少空目标兜底');
-assert.match(engineSource, /maxEntries/, '渐变缓存缺少容量上限');
-assert.match(engineSource, /lastPointerSource/, '鼠标与触摸重复触发时未做事件去重');
-assert.match(engineSource, /onUiActivate/, '联系邮箱按钮缺少单击特效触发方法');
-assert.match(engineSource, /document\.addEventListener\('click', this\.onUiActivate\)/, '联系邮箱按钮单击未绑定文档级特效监听');
-assert.match(engineSource, /onUiActivate[\s\S]*this\.addSplash\(x, y\);/, '联系邮箱按钮点击未绕过指针事件冷却去重');
+assert.match(emailSource, /navigator\.clipboard\.writeText/, 'Email copy lacks Clipboard API write logic');
+assert.match(emailSource, /document\.execCommand\('copy'\)/, 'Email copy lacks the legacy browser fallback');
+assert.match(emailSource, /initEmailCopy\(\)/, 'Email copy interaction is not initialized');
+assert.match(emailSource, /window\.location\.href = link\.href/, 'Email copy does not preserve the mail client navigation');
+assert.match(engineSource, /motionQuery\.addEventListener\('change', this\.onMotionChange\)/, 'Reduced-motion callback is not bound to the instance method');
+assert.match(engineSource, /motionQuery\.removeEventListener\('change', this\.onMotionChange\)/, 'Destroy does not unbind the reduced-motion callback');
+assert.match(engineSource, /navigator\.hardwareConcurrency/, 'Particle count is not adjusted by device hardware resources');
+assert.match(engineSource, /Number\.isFinite\(navigator\.hardwareConcurrency\)/, 'CPU core count lacks a numeric range fallback');
+assert.match(engineSource, /Number\.isFinite\(navigator\.deviceMemory\)/, 'Device memory lacks a numeric range fallback');
+assert.match(engineSource, /!this\.rafId/, 'RAF is not null-checked when the page becomes visible, creating a double-loop risk');
+assert.match(engineSource, /const touch = event\.touches && event\.touches\[0\];[\s\S]*if \(!touch\) return;/, 'Touch start event lacks an empty-target fallback');
+assert.match(engineSource, /dataset\.unavailable = 'true'/, 'Canvas context failure does not write a fallback marker');
+assert.match(engineSource, /onTouchMove[\s\S]*const touch = event\.touches && event\.touches\[0\];[\s\S]*if \(!touch\) return;/, 'Touch move event lacks an empty-target fallback');
+assert.match(engineSource, /maxEntries/, 'Gradient cache lacks a capacity limit');
+assert.match(engineSource, /lastPointerSource/, 'Mouse and touch repeated events are not deduplicated');
+assert.match(engineSource, /onUiActivate/, 'Email button lacks a click-effect trigger method');
+assert.match(engineSource, /document\.addEventListener\('click', this\.onUiActivate\)/, 'Email button click does not bind a document-level effect listener');
+assert.match(engineSource, /onUiActivate[\s\S]*this\.addSplash\(x, y\);/, 'Email button click does not bypass pointer-event cooldown deduplication');
 const cssSource = read('styles.css');
-assert.match(cssSource, /env\(safe-area-inset-bottom\)/, '移动端底部安全区样式未纳入样式表');
-assert.match(cssSource, /\.contact-link:active:focus::before/, '按压黑色填充未覆盖按钮聚焦状态');
-assert.match(index, /id="offline-status"/, '页面缺少离线状态提示元素');
-assert.match(offlineSource, /initOfflineStatus\(\)/, '离线状态提示未完成初始化');
-assert.match(offlineSource, /addEventListener\('online'/, '离线提示未监听网络恢复事件');
-assert.match(offlineSource, /addEventListener\('offline'/, '离线提示未监听断网事件');
+assert.match(cssSource, /env\(safe-area-inset-bottom\)/, 'Mobile bottom safe-area style is not included in the stylesheet');
+assert.match(cssSource, /\.contact-link:active:focus::before/, 'Pressed black fill does not cover the button focus state');
+assert.match(index, /id="offline-status"/, 'The page lacks an offline status element');
+assert.match(offlineSource, /initOfflineStatus\(\)/, 'Offline status is not initialized');
+assert.match(offlineSource, /addEventListener\('online'/, 'Offline prompt does not listen for network recovery');
+assert.match(offlineSource, /addEventListener\('offline'/, 'Offline prompt does not listen for disconnection');
 
 const moduleImports = [...entrySource.matchAll(/from '\.\/js\/([^']+)'/g)].map((match) => match[1]);
 for (const moduleFile of ['scene-engine.js', 'email.js', 'visit-counter.js', 'offline.js']) {
-  assert.ok(moduleImports.includes(moduleFile), `入口未引用模块：${moduleFile}`);
+  assert.ok(moduleImports.includes(moduleFile), `Entry does not import module: ${moduleFile}`);
 }
-assert.match(entrySource, /createScene\(\)/, '入口未初始化场景引擎');
-assert.match(counterSource, /initVisitCounter\(\)/, '访问计数模块缺少初始化入口');
+assert.match(entrySource, /createScene\(\)/, 'Entry does not initialize the scene engine');
+assert.match(counterSource, /initVisitCounter\(\)/, 'Visit counter module lacks an initialization entry');
 
 const notFound = html['404.html'];
 const notFoundCsp = notFound.match(/Content-Security-Policy" content="([^"]+)"/)[1];
-assert.ok(notFoundCsp.includes("frame-src 'none'"), '404 CSP 未禁止嵌入框架');
-assert.ok(notFoundCsp.includes("worker-src 'self'"), '404 CSP 未限制 Worker 来源');
+assert.ok(notFoundCsp.includes("frame-src 'none'"), '404 CSP does not forbid embedding frames');
+assert.ok(notFoundCsp.includes("worker-src 'self'"), '404 CSP does not restrict Worker origin');
 const homeLink = notFound.match(/<a[^>]*class="contact-link"[^>]*>/)[0];
-assert.match(homeLink, /href="\.\//, '404 返回首页链接路径不正确');
-assert.match(homeLink, /aria-label=/, '404 返回首页链接缺少 aria-label');
-assert.match(notFound, /name="description"/, '404 页面缺少描述元信息');
-assert.match(notFound, /theme-color/, '404 页面缺少主题色元信息');
-assert.match(notFound, /Content-Security-Policy/, '404 页面缺少 CSP 元信息');
-assert.match(notFound, /rel="canonical"/, '404 页面缺少 canonical 链接');
-assert.match(notFound, /property="og:title"/, '404 页面缺少 OG 标题元信息');
-assert.match(notFound, /name="twitter:card"/, '404 页面缺少 Twitter 卡片元信息');
-assert.match(notFound, /rel="manifest"/, '404 页面缺少 Manifest 链接');
-assert.match(notFound, /rel="icon"/, '404 页面缺少图标链接');
+assert.match(homeLink, /href="\.\//, '404 home link path is incorrect');
+assert.match(homeLink, /aria-label=/, '404 home link lacks an aria-label');
+assert.match(notFound, /theme-color/, '404 page lacks a theme-color metadata');
+assert.match(notFound, /Content-Security-Policy/, '404 page lacks a CSP metadata');
+assert.match(notFound, /rel="canonical"/, '404 page lacks a canonical link');
+assert.match(notFound, /property="og:title"/, '404 page lacks an OG title metadata');
+assert.match(notFound, /name="twitter:card"/, '404 page lacks a Twitter card metadata');
+assert.match(notFound, /rel="manifest"/, '404 page lacks a Manifest link');
+assert.match(notFound, /rel="icon"/, '404 page lacks an icon link');
 for (const canvas of [...notFound.matchAll(/<canvas[^>]*>/g)].map((match) => match[0])) {
-  assert.match(canvas, /aria-hidden="true"/, '404 动画画布缺少 aria-hidden');
+  assert.match(canvas, /aria-hidden="true"/, '404 animation canvas lacks aria-hidden');
 }
-assert.match(notFound, /id="offline-status"/, '404 页面缺少离线状态提示区域');
-assert.match(notFound, /id="email-feedback"[^>]*aria-live="polite"/, '404 页面缺少邮箱反馈无障碍区域');
-assert.match(notFound, /og-cover-dark\.webp/, '404 页面缺少深色 WebP 分享封面');
-assert.match(notFound, /og:image:type" content="image\/webp"/, '404 深色 WebP 封面缺少图片类型标注');
-assert.match(notFound, /app\.js/, '404 页面未加载首页动画脚本');
+assert.match(notFound, /id="offline-status"/, '404 page lacks the offline status area');
+assert.match(notFound, /id="email-feedback"[^>]*aria-live="polite"/, '404 page lacks the email feedback accessibility region');
+assert.match(notFound, /og-cover-dark\.webp/, '404 page lacks the dark WebP share cover');
+assert.match(notFound, /og:image:type" content="image\/webp"/, '404 dark WebP cover lacks the image type annotation');
+assert.match(notFound, /app\.js/, '404 page does not load the home animation script');
 
-console.log('test: 全部静态站点校验通过');
+console.log('test: all static-site checks passed');

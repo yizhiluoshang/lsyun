@@ -9,18 +9,18 @@ const pkg = JSON.parse(read('package.json'));
 const sw = read('sw.js');
 const changelog = read('CHANGELOG.md');
 
-if (!pkg.engines?.node) failures.push('package.json: 缺少 Node.js engines 声明');
-else if (!/^>=22(\.\d+)*$/.test(pkg.engines.node)) failures.push('package.json: Node engines 必须锁定 Node 22 兼容范围');
+if (!pkg.engines?.node) failures.push('package.json: missing Node.js engines declaration');
+else if (!/^>=22(\.\d+)*$/.test(pkg.engines.node)) failures.push('package.json: Node engines must stay on the Node 22 compatible range');
 
 const nvmrc = fs.existsSync(path.join(root, '.nvmrc')) ? read('.nvmrc').trim() : '';
-if (nvmrc !== '22') failures.push('.nvmrc: 必须声明 Node 22');
+if (nvmrc !== '22') failures.push('.nvmrc: Node 22 must be declared');
 
 const cacheName = sw.match(/const CACHE_NAME = '([^']+)'/)[1];
-if (!/^lsyun-shell-v55$/.test(cacheName)) failures.push(`sw.js: 缓存名必须为 lsyun-shell-v55，当前为 ${cacheName}`);
-if (!changelog.includes('lsyun-shell-v55')) failures.push('CHANGELOG.md: 未记录 v55 缓存版本升级');
+if (!/^lsyun-shell-v56$/.test(cacheName)) failures.push(`sw.js: cache name must be lsyun-shell-v56, current ${cacheName}`);
+if (!changelog.includes('lsyun-shell-v56')) failures.push('CHANGELOG.md: v56 cache upgrade entry is missing');
 
 if (failures.length) {
-  console.error('\n发布一致性校验失败：\n' + failures.join('\n'));
+  console.error('\nRelease consistency check failed:\n' + failures.join('\n'));
   process.exit(1);
 }
 

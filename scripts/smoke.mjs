@@ -50,18 +50,18 @@ const requiredIndexMarkers = [
   'id="offline-status"'
 ];
 for (const marker of requiredIndexMarkers) {
-  if (!index.includes(marker)) failures.push(`首页缺少标记：${marker}`);
+  if (!index.includes(marker)) failures.push(`Home page missing marker: ${marker}`);
 }
 
-if (!/name="robots" content="noindex,follow"/.test(notFound)) failures.push('404 页面缺少 noindex 声明');
-if (!manifest.share_target) failures.push('Manifest 缺少 share_target');
-if (!manifest.shortcuts?.length) failures.push('Manifest 缺少快捷方式');
-if (!manifest.screenshots?.length) failures.push('Manifest 缺少截图');
-if (!/lsyun-shell-v55/.test(sw)) failures.push('SW 缓存版本不正确');
-if (!/id="bg-canvas" aria-hidden="true"/.test(notFound)) failures.push('404 页面缺少背景动画画布');
-if (!/id="ink-canvas" aria-hidden="true"/.test(notFound)) failures.push('404 页面缺少墨色动画画布');
-if (!/app\.js/.test(notFound)) failures.push('404 页面未加载首页动画脚本');
-if (!/id="offline-status"/.test(notFound)) failures.push('404 页面缺少离线状态提示区域');
+if (!/name="robots" content="noindex,follow"/.test(notFound)) failures.push('404 page is missing the noindex declaration');
+if (!manifest.share_target) failures.push('Manifest is missing share_target');
+if (!manifest.shortcuts?.length) failures.push('Manifest is missing shortcuts');
+if (!manifest.screenshots?.length) failures.push('Manifest is missing screenshots');
+if (!/lsyun-shell-v56/.test(sw)) failures.push('SW cache version is incorrect');
+if (!/id="bg-canvas" aria-hidden="true"/.test(notFound)) failures.push('404 page is missing the background animation canvas');
+if (!/id="ink-canvas" aria-hidden="true"/.test(notFound)) failures.push('404 page is missing the ink animation canvas');
+if (!/app\.js/.test(notFound)) failures.push('404 page does not load the home animation script');
+if (!/id="offline-status"/.test(notFound)) failures.push('404 page is missing the offline status area');
 
 const imageFiles = [
   'og-cover-dark.webp',
@@ -70,13 +70,13 @@ const imageFiles = [
 ];
 for (const file of imageFiles) {
   const response = await fetch(`http://127.0.0.1:${port}/${file}`);
-  if (!response.ok) failures.push(`图片资源 HTTP ${response.status}: ${file}`);
+  if (!response.ok) failures.push(`Image resource HTTP ${response.status}: ${file}`);
 }
 
 server.close();
 
 if (failures.length) {
-  console.error('\n冒烟测试失败：\n' + failures.join('\n'));
+  console.error('\nSmoke test failed:\n' + failures.join('\n'));
   process.exit(1);
 }
 

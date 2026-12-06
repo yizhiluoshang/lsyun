@@ -35,7 +35,7 @@ const failures = [];
 for (const [name, version] of Object.entries(dependencies)) {
   const metadataFile = path.join(root, 'node_modules', name, 'package.json');
   if (!fs.existsSync(metadataFile)) {
-    failures.push(`缺少依赖元数据：${name}@${version}`);
+    failures.push(`Missing dependency metadata: ${name}@${version}`);
     continue;
   }
 
@@ -45,14 +45,14 @@ for (const [name, version] of Object.entries(dependencies)) {
   const unauthorized = tokens.filter((token) => !allowedLicenses.has(token));
 
   if (unauthorized.length) {
-    failures.push(`${name}@${version} 使用未允许的许可证：${license}`);
+    failures.push(`${name}@${version} uses an unauthorized license: ${license}`);
   } else {
     console.log(`${name}@${version}: ${license}`);
   }
 }
 
 if (failures.length) {
-  console.error('\n许可证校验失败：\n' + failures.join('\n'));
+  console.error('\nLicense check failed:\n' + failures.join('\n'));
   process.exit(1);
 }
 
